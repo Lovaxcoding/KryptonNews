@@ -1,7 +1,8 @@
-
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL;
 
 const [articles, writeups, research] = await Promise.all([
   getCollection('articles', ({ data }) => !data.draft),
@@ -10,46 +11,18 @@ const [articles, writeups, research] = await Promise.all([
 ]);
 
 const publications = [
-  ...articles.map((entry) => ({
-    ...entry,
-    collection: 'Article',
-    path: 'articles',
-  })),
-  ...writeups.map((entry) => ({
-    ...entry,
-    collection: 'CTF Write-up',
-    path: 'writeups',
-  })),
-  ...research.map((entry) => ({
-    ...entry,
-    collection: 'Research',
-    path: 'research',
-  })),
+  ...articles.map((entry) => ({ ...entry, collection: 'Article', path: 'articles' })),
+  ...writeups.map((entry) => ({ ...entry, collection: 'CTF Write-up', path: 'writeups' })),
+  ...research.map((entry) => ({ ...entry, collection: 'Research', path: 'research' })),
 ]
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .slice(0, 4);
 
 const focusAreas = [
-  {
-    name: 'Web Security',
-    detail: 'XSS, IDOR, SSRF, authentication and application security.',
-    code: 'WEB',
-  },
-  {
-    name: 'Binary Exploitation',
-    detail: 'Memory corruption, heap exploitation and ROP chains.',
-    code: 'PWN',
-  },
-  {
-    name: 'Reverse Engineering',
-    detail: 'Binary analysis, debugging and program internals.',
-    code: 'REV',
-  },
-  {
-    name: 'Cryptography',
-    detail: 'Cryptographic primitives, attacks and implementation flaws.',
-    code: 'CRYPTO',
-  },
+  { name: 'Web Security', detail: 'XSS, IDOR, SSRF, authentication and application security.', code: 'WEB' },
+  { name: 'Binary Exploitation', detail: 'Memory corruption, heap exploitation and ROP chains.', code: 'PWN' },
+  { name: 'Reverse Engineering', detail: 'Binary analysis, debugging and program internals.', code: 'REV' },
+  { name: 'Cryptography', detail: 'Cryptographic primitives, attacks and implementation flaws.', code: 'CRYPTO' },
 ];
 ---
 
@@ -57,228 +30,235 @@ const focusAreas = [
   title="KryptonNews — Cybersecurity Research & Write-ups"
   description="Technical articles, cybersecurity research, reverse engineering and CTF write-ups by Kryptonite."
 >
-  <main class="mx-auto w-full max-w-6xl flex-1 px-6">
+  <!-- ==================== VISUAL ENVIRONMENT (global, sans canvas) ==================== -->
+  <div class="visual-environment" aria-hidden="true">
+    <div class="visual-base"></div>
+    <div class="aurora-layer">
+      <div class="aurora aurora-one"></div>
+      <div class="aurora aurora-two"></div>
+      <div class="aurora aurora-three"></div>
+    </div>
+    <div class="pointer-glow"></div>
+    <div class="scanlines"></div>
+    <div class="film-grain"></div>
+    <div class="visual-vignette"></div>
+  </div>
 
-    <!-- HERO -->
-    <section class="relative overflow-hidden py-24 sm:py-32">
-      <div
-        class="pointer-events-none absolute -right-32 top-10 size-96 rounded-full bg-crimson/10 blur-[100px]"
-        aria-hidden="true"
-      ></div>
+  <main class="relative z-10 mx-auto w-full max-w-6xl flex-1 px-5 sm:px-6">
 
-      <div class="relative">
-        <div class="mb-8 flex items-center gap-3 font-mono text-xs text-muted">
-          <span class="size-2 animate-pulse rounded-full bg-crimson shadow-[0_0_10px_var(--accent)]"></span>
+    <!-- ==================== HERO ==================== -->
+    <section
+      class="hero-section relative isolate flex min-h-[90svh] items-center justify-center overflow-hidden py-28 md:py-36 lg:py-40"
+    >
+      <!-- Canvas network : affiché uniquement dans le hero -->
+      <canvas id="network-canvas" aria-hidden="true"></canvas>
+
+      <!-- Orbs : conteneur centré + couche parallaxe (GSAP agit sur l'inner) -->
+      <div class="hero-orbs" aria-hidden="true">
+        <div class="hero-orbs-inner pointer-events-none">
+          <div class="orb-1 absolute left-[15%] top-[20%] size-72 rounded-full bg-crimson/12 blur-[110px] sm:size-80"></div>
+          <div class="orb-2 absolute bottom-[15%] right-[15%] size-64 rounded-full bg-crimson/9 blur-[100px] sm:size-72"></div>
+        </div>
+      </div>
+
+      <!-- Contenu : wrapper pour le parallaxe de scroll -->
+      <div class="hero-content-parallax flex w-full flex-col items-center text-center">
+
+        <!-- Status -->
+        <div class="hero-status mb-8 flex flex-wrap items-center justify-center gap-3 font-mono text-[11px] tracking-[0.18em] text-muted md:mb-10">
+          <span class="relative flex size-2">
+            <span class="absolute inline-flex size-full animate-ping rounded-full bg-crimson opacity-50"></span>
+            <span class="relative size-2 rounded-full bg-crimson shadow-[0_0_16px_var(--accent)]"></span>
+          </span>
           <span>INDEPENDENT CYBERSECURITY PUBLICATION</span>
-          <span class="text-crimson">/</span>
+          <span class="text-crimson/60">/</span>
           <span class="text-subtle">EST. 2026</span>
         </div>
 
-        <h1 class="max-w-4xl text-5xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-7xl">
-          Understanding systems.
-          <span class="block text-crimson-hover">
+        <!-- Main title -->
+        <h1
+          class="max-w-4xl text-balance text-[2.25rem] font-bold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]"
+        >
+          <span class="hero-line block">Understanding systems.</span>
+          <span
+            class="hero-line mt-1 block bg-gradient-to-r from-crimson via-[#ff4d4d] to-crimson bg-clip-text text-transparent"
+          >
             Breaking assumptions.
           </span>
         </h1>
 
-        <p class="mt-8 max-w-2xl text-lg leading-relaxed text-muted">
-          A technical space dedicated to cybersecurity, vulnerability
-          research, reverse engineering and offensive security.
-          Exploring how systems work — and where they break.
+        <p class="hero-desc mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted md:mt-8 md:text-lg">
+          A technical space dedicated to cybersecurity, vulnerability research,
+          reverse engineering and offensive security.
         </p>
 
-        <div class="mt-10 flex flex-wrap gap-4">
+        <!-- CTAs -->
+        <div class="hero-ctas mt-9 flex flex-wrap items-center justify-center gap-3 md:mt-12 md:gap-4">
           <a
             href="#writing"
-            class="inline-flex items-center gap-3 rounded-md bg-crimson px-5 py-3 font-mono text-sm font-semibold text-white transition hover:bg-crimson-hover crimson-glow"
+            class="group relative inline-flex items-center gap-3 overflow-hidden rounded-xl bg-crimson px-6 py-3.5 font-mono text-sm font-semibold text-white transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_0_45px_-6px_var(--accent)] md:px-7"
           >
-            Explore publications
-            <span aria-hidden="true">↗</span>
+            <span class="relative z-10">Explore publications</span>
+            <span class="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#e11d48] to-crimson opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
           </a>
 
           <a
             href="#about"
-            class="inline-flex items-center gap-3 rounded-md border border-border px-5 py-3 font-mono text-sm text-foreground transition hover:border-crimson/60 hover:text-crimson-hover"
+            class="group inline-flex items-center gap-3 rounded-xl border border-border/80 bg-surface/40 px-6 py-3.5 font-mono text-sm text-foreground backdrop-blur-md transition-all duration-300 hover:border-crimson/50 hover:bg-surface/70 hover:text-crimson-hover md:px-7"
           >
-            About KryptonNews
-            <span aria-hidden="true">→</span>
+            About
+            <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
           </a>
         </div>
 
-        <!-- ARCHIVE NAVIGATION -->
+        <!-- Archive navigation -->
         <nav
           aria-label="Publication archives"
-          class="mt-12 grid max-w-2xl gap-3 sm:grid-cols-3"
+          class="hero-archives mt-16 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3 md:mt-20 md:gap-4"
         >
-          <a
-            href={`${import.meta.env.BASE_URL}articles/`}
-            class="group rounded-lg border border-border bg-surface p-4 transition hover:border-crimson/60"
-          >
-            <span class="font-mono text-xs text-crimson">01 / WRITING</span>
-            <span class="mt-3 block font-semibold text-foreground transition group-hover:text-crimson-hover">
-              Articles ↗
-            </span>
-            <span class="mt-1 block text-xs text-muted">
-              Technical publications
-            </span>
-          </a>
+          {[
+            { href: `${base}articles/`, num: '01', label: 'WRITING', title: 'Articles', desc: 'Technical publications' },
+            { href: `${base}writeups/`, num: '02', label: 'CTF', title: 'Writeups', desc: 'Challenge walkthroughs' },
+            { href: `${base}research/`, num: '03', label: 'LAB', title: 'Research', desc: 'Technical investigations' },
+          ].map((item, i) => (
+            <a
+              href={item.href}
+              class:list={[
+                'holo-card archive-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-surface/30 p-5 text-left backdrop-blur-md transition-all duration-500 hover:-translate-y-2 hover:border-crimson/45 hover:bg-surface/65 hover:shadow-[0_25px_50px_-20px_rgba(0,0,0,0.55)]',
+                i === 1 && 'sm:-mt-4',
+              ]}
+            >
+              <span class="font-mono text-[10px] tracking-[0.2em] text-crimson/90">
+                {item.num} / {item.label}
+              </span>
 
-          <a
-            href={`${import.meta.env.BASE_URL}writeups/`}
-            class="group rounded-lg border border-border bg-surface p-4 transition hover:border-crimson/60"
-          >
-            <span class="font-mono text-xs text-crimson">02 / CTF</span>
-            <span class="mt-3 block font-semibold text-foreground transition group-hover:text-crimson-hover">
-              Writeups ↗
-            </span>
-            <span class="mt-1 block text-xs text-muted">
-              Challenge walkthroughs
-            </span>
-          </a>
+              <div class="mt-5 flex-1">
+                <span class="block text-base font-semibold text-foreground transition-colors duration-300 group-hover:text-crimson-hover md:text-lg">
+                  {item.title}
+                </span>
+                <span class="mt-1 block text-xs text-muted">{item.desc}</span>
+              </div>
 
-          <a
-            href={`${import.meta.env.BASE_URL}research/`}
-            class="group rounded-lg border border-border bg-surface p-4 transition hover:border-crimson/60"
-          >
-            <span class="font-mono text-xs text-crimson">03 / LAB</span>
-            <span class="mt-3 block font-semibold text-foreground transition group-hover:text-crimson-hover">
-              Research ↗
-            </span>
-            <span class="mt-1 block text-xs text-muted">
-              Technical investigations
-            </span>
-          </a>
+              <div class="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-crimson to-transparent transition-all duration-500 group-hover:w-full"></div>
+            </a>
+          ))}
         </nav>
 
-        <div class="mt-16 max-w-xl border-l-2 border-crimson/60 bg-surface/70 py-4 pl-5">
-          <p class="font-mono text-xs text-subtle">
-            <span class="text-crimson">root</span>@kryptonnews:~$
-            <span class="text-foreground"> whoami</span>
-          </p>
-          <p class="mt-2 font-mono text-sm text-muted">
-            curious mind<span class="text-crimson">_</span>
-          </p>
+        <!-- Terminal prompt -->
+        <div class="hero-terminal mt-12 md:mt-16">
+          <div class="inline-block rounded-xl border border-border/60 bg-surface/25 px-5 py-3.5 font-mono backdrop-blur-sm md:px-6 md:py-4">
+            <p class="text-[11px] text-subtle md:text-xs">
+              <span class="text-crimson">root</span>@kryptonnews:~$
+              <span class="text-foreground"> whoami</span>
+            </p>
+            <p class="mt-1.5 text-sm text-muted">
+              curious mind<span class="animate-pulse text-crimson">_</span>
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- FOCUS AREAS -->
-    <section
-      id="research"
-      class="scroll-mt-24 border-t border-border py-16 sm:py-20"
-    >
-      <div class="mb-10">
+    <!-- ==================== FOCUS AREAS ==================== -->
+    <section id="research" class="scroll-mt-24 border-t border-border/40 py-20 md:py-28 lg:py-32">
+      <div class="section-header mb-12 md:mb-14">
         <p class="terminal-kicker">01 / Areas of interest</p>
-        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+        <h2 class="mt-3 text-balance text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl md:text-4xl">
           Explore the domains
         </h2>
-        <p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+        <p class="mt-4 max-w-lg text-pretty text-sm leading-relaxed text-muted md:text-base">
           The technical fields explored through experiments, analysis and
           hands-on security research.
         </p>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {focusAreas.map((item, index) => (
-          <article class="group relative overflow-hidden rounded-lg border border-border bg-surface p-6 transition duration-200 hover:-translate-y-1 hover:border-crimson/60">
-            <div class="flex items-center justify-between">
-              <span class="font-mono text-xs text-crimson">
-                0{index + 1}
-              </span>
-              <span class="font-mono text-xs text-subtle">
-                [{item.code}]
+          <article
+            class="holo-card focus-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface/20 p-6 backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:border-crimson/45 hover:bg-surface/55 md:p-7"
+          >
+            <div class="flex items-start justify-between">
+              <span class="font-mono text-xs text-crimson/80">0{index + 1}</span>
+              <span class="rounded-md border border-border/50 px-2 py-0.5 font-mono text-[10px] tracking-wider text-subtle">
+                {item.code}
               </span>
             </div>
 
-            <div class="mt-8 h-px w-10 bg-crimson/60 transition-all duration-300 group-hover:w-16 group-hover:bg-crimson-hover"></div>
+            <div class="mt-10 h-px w-10 origin-left bg-crimson/40 transition-all duration-500 group-hover:w-full group-hover:bg-crimson md:mt-12"></div>
 
-            <h3 class="mt-5 text-lg font-semibold text-foreground">
+            <h3 class="mt-5 text-base font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors duration-300 group-hover:text-crimson-hover md:text-lg">
               {item.name}
             </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-muted">{item.detail}</p>
 
-            <p class="mt-3 text-sm leading-relaxed text-muted">
-              {item.detail}
-            </p>
+            <div class="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-crimson/10 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"></div>
           </article>
         ))}
       </div>
     </section>
 
-    <!-- PUBLICATIONS -->
-    <section
-      id="writing"
-      class="scroll-mt-24 border-t border-border py-16 sm:py-20"
-    >
-      <div class="flex flex-wrap items-end justify-between gap-4">
+    <!-- ==================== PUBLICATIONS ==================== -->
+    <section id="writing" class="scroll-mt-24 border-t border-border/40 py-20 md:py-28 lg:py-32">
+      <div class="section-header mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-12">
         <div>
           <p class="terminal-kicker">02 / Knowledge & exploration</p>
-          <h2 class="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+          <h2 class="mt-3 text-balance text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl md:text-4xl">
             Latest publications
           </h2>
-          <p class="mt-3 text-sm text-muted">
+          <p class="mt-3 text-sm text-muted md:text-base">
             Write-ups, technical articles and research notes.
           </p>
         </div>
-
-        <span class="font-mono text-xs text-muted">
-          [{publications.length} / 04]
+        <span class="font-mono text-xs tracking-wider text-muted">
+          [{publications.length.toString().padStart(2, '0')} / 04]
         </span>
       </div>
 
       {publications.length > 0 ? (
-        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+        <div class="grid auto-rows-fr gap-5 md:grid-cols-2 md:gap-6">
           {publications.map((publication, index) => (
-            <article class="group relative rounded-lg border border-border bg-surface p-6 transition duration-200 hover:border-crimson/60">
-              <div class="flex items-center justify-between gap-3">
-                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-crimson-hover">
+            <article
+              class="holo-card pub-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface/20 p-6 backdrop-blur-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-crimson/45 hover:bg-surface/55 md:p-7"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <span class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-crimson">
                   {publication.collection}
                 </span>
-
-                <time
-                  class="font-mono text-xs text-subtle"
-                  datetime={publication.data.pubDate.toISOString()}
-                >
+                <time class="font-mono text-xs text-subtle" datetime={publication.data.pubDate.toISOString()}>
                   {publication.data.pubDate.toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
+                    year: 'numeric', month: 'short', day: 'numeric',
                   })}
                 </time>
               </div>
 
-              <a
-                href={`${import.meta.env.BASE_URL}${publication.path}/${publication.id}/`}
-                class="mt-6 block text-xl font-semibold tracking-tight text-foreground transition group-hover:text-crimson-hover"
-              >
-                <span class="absolute inset-0" aria-hidden="true"></span>
-                {publication.data.title}
+              <a href={`${base}${publication.path}/${publication.id}/`} class="mt-5 block md:mt-6">
+                <span class="absolute inset-0 z-10" aria-hidden="true"></span>
+                <h3 class="text-pretty text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors duration-300 group-hover:text-crimson-hover md:text-xl">
+                  {publication.data.title}
+                </h3>
               </a>
 
-              <p class="mt-3 text-sm leading-relaxed text-muted">
+              <p class="mt-2.5 line-clamp-2 text-pretty text-sm leading-relaxed text-muted">
                 {publication.data.description}
               </p>
 
-              <div class="mt-6 flex items-center justify-between gap-3 border-t border-border pt-4">
-                <span class="font-mono text-xs text-subtle">
-                  {publication.data.category}
-                </span>
-
-                <span class="font-mono text-xs text-crimson transition group-hover:translate-x-1">
-                  READ <span aria-hidden="true">↗</span>
+              <div class="mt-auto flex items-center justify-between border-t border-border/50 pt-5 md:mt-8">
+                <span class="font-mono text-xs text-subtle">{publication.data.category}</span>
+                <span class="flex items-center gap-1.5 font-mono text-xs text-crimson transition-all duration-300 group-hover:gap-2.5">
+                  READ <span>↗</span>
                 </span>
               </div>
 
-              <span class="pointer-events-none absolute right-6 top-14 font-mono text-4xl font-bold text-foreground/[0.035]">
-                0{index + 1}
+              <span class="pointer-events-none absolute -right-1 top-8 select-none font-mono text-7xl font-bold text-foreground/[0.025] transition-all duration-500 group-hover:text-foreground/[0.055]">
+                {String(index + 1).padStart(2, '0')}
               </span>
             </article>
           ))}
         </div>
       ) : (
-        <div class="mt-10 rounded-lg border border-dashed border-border bg-surface/50 px-6 py-16 text-center">
-          <p class="font-mono text-sm text-crimson-hover">
-            [ NO PUBLICATIONS FOUND ]
-          </p>
+        <div class="rounded-2xl border border-dashed border-border/60 bg-surface/10 px-6 py-20 text-center">
+          <p class="font-mono text-sm tracking-wide text-crimson">[ NO PUBLICATIONS FOUND ]</p>
           <p class="mt-3 text-sm text-muted">
             Articles, CTF write-ups and technical investigations will appear here.
           </p>
@@ -286,34 +266,719 @@ const focusAreas = [
       )}
     </section>
 
-    <!-- ABOUT -->
-    <section
-      id="about"
-      class="scroll-mt-24 border-t border-border py-20"
-    >
-      <p class="terminal-kicker">03 / About</p>
+    <!-- ==================== ABOUT ==================== -->
+    <section id="about" class="scroll-mt-24 border-t border-border/40 py-24 md:py-28 lg:py-32">
+      <div class="about-content mx-auto max-w-2xl text-center">
+        <p class="terminal-kicker">03 / About</p>
+        <h2 class="mt-4 text-balance text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl md:text-4xl">
+          Built on curiosity.
+        </h2>
 
-      <h2 class="mt-4 text-3xl font-semibold tracking-tight text-foreground">
-        Built on curiosity.
-      </h2>
+        <div class="mt-8 space-y-5 text-base leading-relaxed text-muted">
+          <p class="text-pretty">
+            KryptonNews is a personal technical publication by Kryptonite,
+            documenting cybersecurity research, practical experiments,
+            CTF challenges and technical discoveries.
+          </p>
+          <p class="text-pretty">
+            The goal is simple: understand the underlying mechanisms,
+            question assumptions and share what the process reveals.
+          </p>
+        </div>
 
-      <p class="mt-6 max-w-2xl text-base leading-relaxed text-muted">
-        KryptonNews is a personal technical publication by Kryptonite,
-        documenting cybersecurity research, practical experiments,
-        CTF challenges and technical discoveries.
-      </p>
-
-      <p class="mt-5 max-w-2xl text-base leading-relaxed text-muted">
-        The goal is simple: understand the underlying mechanisms,
-        question assumptions and share what the process reveals.
-      </p>
-
-      <div class="mt-8 font-mono text-xs text-subtle">
-        <span class="text-crimson">></span>
-        Learn. Investigate. Understand.
-        <span class="animate-pulse text-crimson">_</span>
+        <div class="mt-12 flex items-center justify-center gap-2 font-mono text-xs text-subtle">
+          <span class="text-crimson">&gt;</span>
+          <span>Learn. Investigate. Understand.</span>
+          <span class="animate-pulse text-crimson">_</span>
+        </div>
       </div>
     </section>
-
   </main>
 </BaseLayout>
+
+<!-- ==================== VISUAL & ANIMATION ENGINE ==================== -->
+<style>
+  /* =========================================
+     THEME TOKENS
+  ========================================= */
+
+  .visual-environment {
+    --ve-base: #07080c;
+    --ve-base-glow: rgba(127, 29, 29, 0.17);
+    --ve-aurora-1: rgba(220, 38, 38, 0.35);
+    --ve-aurora-2: rgba(153, 27, 27, 0.30);
+    --ve-aurora-3: rgba(190, 24, 93, 0.22);
+    --ve-scanline: rgba(255, 255, 255, 0.12);
+    --ve-scanline-opacity: 0.07;
+    --ve-grain-opacity: 0.035;
+    --ve-vignette-outer: rgba(0, 0, 0, 0.35);
+    --ve-pointer-glow: rgba(220, 38, 38, 0.10);
+
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    isolation: isolate;
+    background: var(--ve-base);
+  }
+
+  :global(html.light) .visual-environment,
+  :global(html[data-theme="light"]) .visual-environment {
+    --ve-base: #f5f5f8;
+    --ve-base-glow: rgba(220, 38, 38, 0.06);
+    --ve-aurora-1: rgba(220, 38, 38, 0.08);
+    --ve-aurora-2: rgba(153, 27, 27, 0.05);
+    --ve-aurora-3: rgba(190, 24, 93, 0.04);
+    --ve-scanline: rgba(0, 0, 0, 0.10);
+    --ve-scanline-opacity: 0.04;
+    --ve-grain-opacity: 0.015;
+    --ve-vignette-outer: rgba(0, 0, 0, 0.06);
+    --ve-pointer-glow: rgba(220, 38, 38, 0.04);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(html:not(.dark)) .visual-environment {
+      --ve-base: #f5f5f8;
+      --ve-base-glow: rgba(220, 38, 38, 0.06);
+      --ve-aurora-1: rgba(220, 38, 38, 0.08);
+      --ve-aurora-2: rgba(153, 27, 27, 0.05);
+      --ve-aurora-3: rgba(190, 24, 93, 0.04);
+      --ve-scanline: rgba(0, 0, 0, 0.10);
+      --ve-scanline-opacity: 0.04;
+      --ve-grain-opacity: 0.015;
+      --ve-vignette-outer: rgba(0, 0, 0, 0.06);
+      --ve-pointer-glow: rgba(220, 38, 38, 0.04);
+    }
+  }
+
+  /* =========================================
+     VISUAL ENVIRONMENT — composants
+  ========================================= */
+
+  .visual-base {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 50% 10%, var(--ve-base-glow), transparent 55%),
+      var(--ve-base);
+  }
+
+  .aurora-layer {
+    position: absolute;
+    inset: -20%;
+    z-index: 1;
+    filter: blur(70px);
+    will-change: transform;
+    animation: aurora-drift 18s ease-in-out infinite alternate;
+  }
+
+  .aurora {
+    position: absolute;
+    width: 45vw;
+    min-width: 300px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+  }
+
+  :global(html.light) .aurora,
+  :global(html[data-theme="light"]) .aurora {
+    mix-blend-mode: normal;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(html:not(.dark)) .aurora {
+      mix-blend-mode: normal;
+    }
+  }
+
+  .aurora-one   { top: 10%; left: 5%;  background: var(--ve-aurora-1); }
+  .aurora-two   { top: 5%;  right: 5%; background: var(--ve-aurora-2); }
+  .aurora-three { bottom: 0; left: 35%; background: var(--ve-aurora-3); }
+
+  .pointer-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    opacity: 0.8;
+    background: radial-gradient(
+      500px circle at var(--pointer-x, 50%) var(--pointer-y, 35%),
+      var(--ve-pointer-glow),
+      transparent 70%
+    );
+  }
+
+  .scanlines {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    opacity: var(--ve-scanline-opacity);
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 3px,
+      var(--ve-scanline) 4px
+    );
+  }
+
+  .film-grain {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    opacity: var(--ve-grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  }
+
+  .visual-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 45%,
+      var(--ve-vignette-outer) 100%
+    );
+  }
+
+  @keyframes aurora-drift {
+    from { transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1); }
+    to   { transform: translate3d(3%, 2%, 0) rotate(8deg) scale(1.12); }
+  }
+
+  /* =========================================
+     HERO — canvas + orbs + contenu
+  ========================================= */
+
+  #network-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.95;
+  }
+
+  :global(html.light) #network-canvas,
+  :global(html[data-theme="light"]) #network-canvas {
+    mix-blend-mode: normal;
+    opacity: 0.9;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(html:not(.dark)) #network-canvas {
+      mix-blend-mode: normal;
+      opacity: 0.9;
+    }
+  }
+
+  /* Orbs : conteneur flex centré + inner pour parallaxe GSAP */
+  .hero-orbs {
+    position: absolute;
+    inset: 0;
+    z-index: -10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .hero-orbs-inner {
+    position: relative;
+    width: clamp(400px, 70vw, 800px);
+    height: clamp(400px, 70vw, 800px);
+    will-change: transform;
+  }
+
+  /* Contenu du hero : wrapper pour le parallaxe de scroll */
+  .hero-content-parallax {
+    position: relative;
+    z-index: 1;
+    will-change: transform, opacity;
+  }
+
+  /* Perspective pour l'animation rotateX des lignes du titre */
+  .hero-section h1 {
+    perspective: 1000px;
+  }
+
+  /* =========================================
+     TYPOGRAPHIE — affinages
+  ========================================= */
+
+  .terminal-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgb(220 38 38 / 0.9);
+  }
+
+  ::selection {
+    background: rgb(220 38 38 / 0.3);
+    color: inherit;
+  }
+
+  /* =========================================
+     ACCESSIBILITÉ
+  ========================================= */
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora-layer {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* =========================================
+     CONFIGURATION
+  ========================================= */
+
+  const canvas = document.querySelector('#network-canvas');
+  const ctx = canvas?.getContext('2d');
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const pointer = { x: 0, y: 0, active: false };
+
+  let particles = [];
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let animationFrame = null;
+  let isRunning = false;
+  let isVisible = true;
+
+  const CONFIG = {
+    minParticles: 40,
+    maxParticles: 135,
+    areaPerParticle: 10000,
+    connectionDistance: 150,
+    pointerRadius: 180,
+    particleSpeed: 0.30,
+    particleMinRadius: 0.8,
+    particleMaxRadius: 1.8,
+    particleOpacity: 0.85,
+    connectionOpacity: 0.45,
+  };
+
+  /* =========================================
+     THEME (canvas)
+  ========================================= */
+
+  let theme = {
+    particle: 'rgba(255, 120, 120, ',
+    particleGlow: 'rgba(220, 38, 38, ',
+    connection: 'rgba(239, 68, 68, ',
+    pointer: 'rgba(248, 113, 113, ',
+  };
+
+  function isDarkTheme() {
+    const html = document.documentElement;
+    if (html.classList.contains('dark') || html.getAttribute('data-theme') === 'dark') return true;
+    if (html.classList.contains('light') || html.getAttribute('data-theme') === 'light') return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function updateTheme() {
+    if (isDarkTheme()) {
+      theme = {
+        particle: 'rgba(255, 120, 120, ',
+        particleGlow: 'rgba(220, 38, 38, ',
+        connection: 'rgba(239, 68, 68, ',
+        pointer: 'rgba(248, 113, 113, ',
+      };
+    } else {
+      theme = {
+        particle: 'rgba(170, 25, 50, ',
+        particleGlow: 'rgba(180, 30, 50, ',
+        connection: 'rgba(170, 25, 50, ',
+        pointer: 'rgba(180, 30, 50, ',
+      };
+    }
+  }
+
+  updateTheme();
+
+  /* =========================================
+     CANVAS
+  ========================================= */
+
+  function resizeCanvas() {
+    if (!canvas || !ctx) return;
+    const parent = canvas.parentElement;
+    if (!parent) return;
+
+    const rect = parent.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    if (width < 1 || height < 1) return;
+
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    createParticles();
+    renderNetwork();
+
+    if (!reduceMotion && !document.hidden && isVisible) startAnimation();
+  }
+
+  function createParticles() {
+    const count = Math.max(
+      CONFIG.minParticles,
+      Math.min(CONFIG.maxParticles, Math.floor((width * height) / CONFIG.areaPerParticle))
+    );
+
+    particles = Array.from({ length: count }, () => {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * CONFIG.particleSpeed;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        radius: CONFIG.particleMinRadius + Math.random() * (CONFIG.particleMaxRadius - CONFIG.particleMinRadius),
+        phase: Math.random() * Math.PI * 2,
+      };
+    });
+  }
+
+  function updateParticles() {
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0) { p.x = 0; p.vx *= -1; }
+      if (p.x > width) { p.x = width; p.vx *= -1; }
+      if (p.y < 0) { p.y = 0; p.vy *= -1; }
+      if (p.y > height) { p.y = height; p.vy *= -1; }
+
+      if (pointer.active) {
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0 && dist < CONFIG.pointerRadius) {
+          const force = (1 - dist / CONFIG.pointerRadius) * 0.025;
+          p.x += (dx / dist) * force;
+          p.y += (dy / dist) * force;
+        }
+      }
+
+      p.phase += 0.025;
+    }
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      const pulse = 0.75 + Math.sin(p.phase) * 0.25;
+      const r = p.radius * pulse;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 3, 0, Math.PI * 2);
+      ctx.fillStyle = `${theme.particleGlow}${0.10 * pulse})`;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `${theme.particle}${CONFIG.particleOpacity * pulse})`;
+      ctx.fill();
+    }
+  }
+
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      const a = particles[i];
+      for (let j = i + 1; j < particles.length; j++) {
+        const b = particles[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist >= CONFIG.connectionDistance) continue;
+
+        const intensity = 1 - dist / CONFIG.connectionDistance;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `${theme.connection}${intensity * CONFIG.connectionOpacity})`;
+        ctx.lineWidth = 0.8 + intensity * 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawPointerConnections() {
+    if (!pointer.active) return;
+    for (const p of particles) {
+      const dx = p.x - pointer.x;
+      const dy = p.y - pointer.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < CONFIG.pointerRadius) {
+        const opacity = (1 - dist / CONFIG.pointerRadius) * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(pointer.x, pointer.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = `${theme.pointer}${opacity})`;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+    }
+  }
+
+  function renderNetwork() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+    drawConnections();
+    drawPointerConnections();
+    drawParticles();
+  }
+
+  function animate() {
+    if (!isRunning || reduceMotion || document.hidden || !isVisible) return;
+    updateParticles();
+    renderNetwork();
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  function startAnimation() {
+    if (isRunning || reduceMotion || document.hidden || !isVisible) return;
+    isRunning = true;
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  function stopAnimation() {
+    isRunning = false;
+    if (animationFrame !== null) {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    }
+  }
+
+  /* =========================================
+     POINTER (relatif au canvas + glow global)
+  ========================================= */
+
+  function handlePointerMove(event) {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    pointer.x = x;
+    pointer.y = y;
+    pointer.active = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+
+    document.documentElement.style.setProperty('--pointer-x', `${event.clientX}px`);
+    document.documentElement.style.setProperty('--pointer-y', `${event.clientY}px`);
+  }
+
+  function handlePointerLeave() {
+    pointer.active = false;
+  }
+
+  /* =========================================
+     CARD 3D TILT
+  ========================================= */
+
+  function enableCardTilt() {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!canHover || reduceMotion) return;
+
+    document.querySelectorAll('.holo-card').forEach((card) => {
+      card.addEventListener('pointermove', (event) => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        card.style.setProperty('--tilt-y', `${(x - 0.5) * 9}deg`);
+        card.style.setProperty('--tilt-x', `${(0.5 - y) * 9}deg`);
+        card.style.setProperty('--shine-x', `${x * 100}%`);
+        card.style.setProperty('--shine-y', `${y * 100}%`);
+      });
+
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--tilt-x', '0deg');
+        card.style.setProperty('--tilt-y', '0deg');
+        card.style.setProperty('--shine-x', '50%');
+        card.style.setProperty('--shine-y', '50%');
+      });
+    });
+  }
+
+  /* =========================================
+     GSAP — entrance + parallaxe
+  ========================================= */
+
+  function initAnimations() {
+    if (reduceMotion) return;
+
+    /* ---- Entrée du hero ---- */
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .fromTo('.hero-status', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 })
+      .fromTo('.hero-line',
+        { opacity: 0, y: 45, rotateX: 12 },
+        { opacity: 1, y: 0, rotateX: 0, duration: 0.9, stagger: 0.14 },
+        '-=0.35'
+      )
+      .fromTo('.hero-desc', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, '-=0.4')
+      .fromTo('.hero-ctas', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6 }, '-=0.35')
+      .fromTo('.archive-card',
+        { opacity: 0, y: 35, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.1 },
+        '-=0.3'
+      )
+      .fromTo('.hero-terminal', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6 }, '-=0.3');
+
+    /* ---- Orbs : flottement infini ---- */
+    gsap.to('.orb-1', {
+      x: 18, y: -28, duration: 7, repeat: -1, yoyo: true, ease: 'sine.inOut',
+    });
+    gsap.to('.orb-2', {
+      x: -20, y: 22, duration: 9, repeat: -1, yoyo: true, ease: 'sine.inOut',
+    });
+
+    /* ---- PARALLAXE SCROLL : orbs ---- */
+    gsap.to('.hero-orbs-inner', {
+      y: 140,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero-section',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 1.2,
+      },
+    });
+
+    /* ---- PARALLAXE SCROLL : contenu hero (fade + lift) ---- */
+    gsap.to('.hero-content-parallax', {
+      opacity: 0.15,
+      y: -50,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero-section',
+        start: 'top top',
+        end: '70% top',
+        scrub: 1,
+      },
+    });
+
+    /* ---- PARALLAXE SCROLL : aurora (très subtil) ---- */
+    gsap.to('.aurora-layer', {
+      yPercent: 12,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.body,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 1.5,
+      },
+    });
+
+    /* ---- PARALLAXE POINTER : orbs (xPercent/yPercent pour ne pas
+           entrer en conflit avec le y de scroll) ---- */
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (canHover) {
+      const orbX = gsap.quickTo('.hero-orbs-inner', 'xPercent', { duration: 1.2, ease: 'power3.out' });
+      const orbY = gsap.quickTo('.hero-orbs-inner', 'yPercent', { duration: 1.2, ease: 'power3.out' });
+
+      window.addEventListener('pointermove', (e) => {
+        orbX((e.clientX / window.innerWidth - 0.5) * 5);
+        orbY((e.clientY / window.innerHeight - 0.5) * 5);
+      }, { passive: true });
+    }
+
+    /* ---- Entrées des sections au scroll ---- */
+    const selectors = ['.section-header', '.focus-card', '.pub-card', '.about-content'];
+    selectors.forEach((selector) => {
+      gsap.utils.toArray(selector).forEach((element) => {
+        gsap.fromTo(element,
+          { opacity: 0, y: 35 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: element, start: 'top 88%', once: true },
+          }
+        );
+      });
+    });
+  }
+
+  /* =========================================
+     VISIBILITY
+  ========================================= */
+
+  function handleVisibilityChange() {
+    if (document.hidden) { stopAnimation(); return; }
+    if (!reduceMotion && isVisible) startAnimation();
+  }
+
+  /* =========================================
+     THEME WATCHERS
+  ========================================= */
+
+  function initThemeWatchers() {
+    const observer = new MutationObserver(() => {
+      updateTheme();
+      renderNetwork();
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme'],
+    });
+
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', () => {
+      updateTheme();
+      renderNetwork();
+    });
+  }
+
+  /* =========================================
+     INIT
+  ========================================= */
+
+  if (canvas && ctx) {
+    resizeCanvas();
+    if (!reduceMotion) startAnimation();
+    else renderNetwork();
+
+    const heroEl = canvas.parentElement;
+    if (heroEl) {
+      const resizeObserver = new ResizeObserver(() => resizeCanvas());
+      resizeObserver.observe(heroEl);
+
+      const intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isVisible = entry.isIntersecting;
+            if (isVisible && !document.hidden && !reduceMotion) startAnimation();
+            else stopAnimation();
+          });
+        },
+        { threshold: 0 }
+      );
+      intersectionObserver.observe(heroEl);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerleave', handlePointerLeave);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    initThemeWatchers();
+  }
+
+  enableCardTilt();
+  initAnimations();
+</script>

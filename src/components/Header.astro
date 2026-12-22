@@ -1,16 +1,25 @@
 
 ---
 const base = import.meta.env.BASE_URL;
+
+const navigation = [
+  { number: '01', label: 'Writing', href: `${base}#writing` },
+  { number: '02', label: 'Research', href: `${base}#research` },
+  { number: '03', label: 'Tags', href: `${base}tags/` },
+  { number: '04', label: 'About', href: `${base}#about`, desktopOnly: true },
+];
 ---
 
-<header class="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
+<header class="sticky top-0 z-50 border-b border-crimson/15 bg-background/85 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-5 px-6 py-4">
+
+    <!-- Brand -->
     <a
       href={base}
-      class="group flex items-center gap-3"
+      class="group flex shrink-0 items-center gap-3"
       aria-label="KryptonNews home"
     >
-      <span class="flex size-9 items-center justify-center rounded-md border border-crimson/40 bg-crimson-muted font-mono text-sm font-bold text-crimson-hover transition group-hover:crimson-glow">
+      <span class="flex size-9 items-center justify-center rounded-md border border-crimson/40 bg-crimson-muted font-mono text-sm font-bold text-crimson-hover shadow-[0_0_15px_rgba(220,38,38,0.08)] transition duration-300 group-hover:border-crimson group-hover:shadow-[0_0_18px_rgba(220,38,38,0.2)]">
         K_
       </span>
 
@@ -19,41 +28,35 @@ const base = import.meta.env.BASE_URL;
       </span>
     </a>
 
-    <div class="flex items-center gap-5">
+    <!-- Navigation and controls -->
+    <div class="flex min-w-0 items-center gap-4 sm:gap-6">
+
       <nav aria-label="Main navigation">
-          <ul class="flex items-center gap-5 font-mono text-xs font-medium text-muted sm:gap-7 sm:text-sm">
-            <li>
-              <a href={`${base}#writing`} class="transition hover:text-crimson-hover">
-                <span class="text-crimson">01.</span> Writing
+        <ul class="flex items-center gap-3 font-mono text-[11px] font-medium text-muted sm:gap-6 sm:text-xs">
+          {navigation.map((item) => (
+            <li class={item.desktopOnly ? 'hidden md:block' : ''}>
+              <a
+                href={item.href}
+                class="group relative flex items-center gap-1.5 py-2 transition-colors duration-200 hover:text-foreground"
+              >
+                <span class="text-crimson/80 transition-colors group-hover:text-crimson">
+                  {item.number}.
+                </span>
+                <span>{item.label}</span>
+                <span class="absolute bottom-0 left-0 h-px w-0 bg-crimson transition-all duration-300 group-hover:w-full"></span>
               </a>
             </li>
-
-            <li>
-              <a href={`${base}#research`} class="transition hover:text-crimson-hover">
-                <span class="text-crimson">02.</span> Research
-              </a>
-            </li>
-
-            <li>
-              <a href={`${base}tags/`} class="transition hover:text-crimson-hover">
-                <span class="text-crimson">03.</span> Tags
-              </a>
-            </li>
-
-            <li class="hidden sm:block">
-              <a href={`${base}#about`} class="transition hover:text-crimson-hover">
-                <span class="text-crimson">04.</span> About
-              </a>
-            </li>
-          </ul>
+          ))}
+        </ul>
       </nav>
 
       <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
 
+      <!-- Theme toggle -->
       <button
         id="theme-toggle"
         type="button"
-        class="flex size-9 items-center justify-center rounded-md border border-border text-muted transition hover:border-crimson hover:text-crimson-hover"
+        class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface/60 text-muted transition duration-300 hover:border-crimson/60 hover:bg-crimson-muted hover:text-crimson-hover"
         aria-label="Switch to light theme"
         aria-pressed="false"
         title="Switch theme"
@@ -77,6 +80,9 @@ const base = import.meta.env.BASE_URL;
       </button>
     </div>
   </div>
+
+  <!-- Bottom accent -->
+  <div class="h-px w-full bg-gradient-to-r from-transparent via-crimson/30 to-transparent" aria-hidden="true"></div>
 </header>
 
 <script>
@@ -91,12 +97,13 @@ const base = import.meta.env.BASE_URL;
     document.documentElement.style.colorScheme = theme;
 
     if (toggle) {
+      const label = isLight
+        ? 'Switch to dark theme'
+        : 'Switch to light theme';
+
       toggle.setAttribute('aria-pressed', String(isLight));
-      toggle.setAttribute(
-        'aria-label',
-        isLight ? 'Switch to dark theme' : 'Switch to light theme',
-      );
-      toggle.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
     }
 
     if (icon) {
@@ -120,7 +127,7 @@ const base = import.meta.env.BASE_URL;
     try {
       localStorage.setItem('krypton-theme', nextTheme);
     } catch {
-      // The theme still changes for the current page if storage is unavailable.
+      // The theme still changes for the current page.
     }
 
     applyTheme(nextTheme);
