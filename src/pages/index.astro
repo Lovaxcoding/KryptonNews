@@ -302,30 +302,343 @@ const focusAreas = [
     </section>
 
     <!-- ==================== ABOUT ==================== -->
-    <section id="about" class="scroll-mt-24 border-t border-border/40 py-24 md:py-28 lg:py-32">
-      <div class="about-content mx-auto max-w-2xl text-center">
-        <p class="terminal-kicker">03 / About</p>
-        <h2 class="mt-4 text-balance text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl md:text-4xl">
-          Built on curiosity.
-        </h2>
+    <!-- About Section -->
+    <section
+      id="about"
+      class="relative scroll-mt-20 border-t border-border/40 py-16 sm:scroll-mt-24 sm:py-20 md:py-28 lg:py-32"
+    >
+      <div class="mx-auto max-w-4xl">
 
-        <div class="mt-8 space-y-5 text-base leading-relaxed text-muted">
-          <p class="text-pretty">
-            KryptonNews is a personal technical publication by Kryptonite,
-            documenting cybersecurity research, practical experiments,
-            CTF challenges and technical discoveries.
-          </p>
-          <p class="text-pretty">
-            The goal is simple: understand the underlying mechanisms,
-            question assumptions and share what the process reveals.
+        <!-- Section heading -->
+        <div class="mb-10 text-center sm:mb-14">
+          <span class="terminal-kicker">03 / ABOUT</span>
+
+          <h2 class="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+            Behind the <span class="text-crimson">terminal.</span>
+          </h2>
+
+          <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+            A space dedicated to cybersecurity exploration, technical research
+            and knowledge sharing.
           </p>
         </div>
 
-        <div class="mt-12 flex items-center justify-center gap-2 font-mono text-xs text-subtle">
-          <span class="text-crimson">&gt;</span>
-          <span>Learn. Investigate. Understand.</span>
-          <span class="animate-pulse text-crimson">_</span>
+        <!-- Terminal card -->
+        <div class="overflow-hidden rounded-2xl border border-border/70 bg-surface/40 shadow-2xl shadow-black/10 backdrop-blur-xl">
+
+          <!-- Terminal header -->
+          <div class="flex items-center justify-between border-b border-border/70 bg-surface/70 px-4 py-3 sm:px-5">
+            <div class="flex items-center gap-2">
+              <span class="size-2.5 rounded-full bg-red-500/80"></span>
+              <span class="size-2.5 rounded-full bg-yellow-500/80"></span>
+              <span class="size-2.5 rounded-full bg-green-500/80"></span>
+            </div>
+
+            <span class="font-mono text-[10px] tracking-wider text-muted sm:text-xs">
+              kryptonite@kryptonnews:~
+            </span>
+
+            <span class="font-mono text-[10px] text-crimson">bash</span>
+          </div>
+
+          <!-- Terminal content -->
+          <div class="space-y-7 p-5 sm:space-y-9 sm:p-8 md:p-10">
+
+            <!-- Whoami -->
+            <div>
+              <p class="font-mono text-xs text-crimson sm:text-sm">
+                <span class="text-muted">kryptonite@kryptonnews:~$</span>
+                whoami
+              </p>
+
+              <div class="mt-4 space-y-3 text-sm leading-relaxed text-muted sm:text-base">
+                <h3 class="font-semibold text-foreground">
+                  Independent Security Researcher & Cybersecurity Enthusiast.
+                </h3>
+
+                <p>
+                  I'm Kryptonite, the creator behind KryptonNews. I explore
+                  cybersecurity through hands-on experimentation, technical
+                  analysis and continuous learning.
+                </p>
+
+                <p>
+                  This platform is where I document my findings, share technical
+                  write-ups and investigate the inner workings of systems,
+                  applications and digital threats.
+                </p>
+              </div>
+            </div>
+
+            <div class="h-px bg-border/70"></div>
+
+            <!-- Mission -->
+            <div>
+              <p class="font-mono text-xs text-crimson sm:text-sm">
+                <span class="text-muted">kryptonite@kryptonnews:~$</span>
+                cat mission.txt
+              </p>
+
+              <div class="mt-4 space-y-3 text-sm leading-relaxed text-muted sm:text-base">
+                <p>
+                  Cybersecurity is best understood through practice,
+                  curiosity and systematic investigation.
+                </p>
+
+                <p>
+                  KryptonNews aims to turn experiments into documented knowledge:
+                  from understanding vulnerabilities and analyzing binaries
+                  to investigating incidents and exploring network security.
+                </p>
+              </div>
+            </div>
+
+            <div class="h-px bg-border/70"></div>
+
+            <!-- Areas of interest -->
+            <div>
+              <p class="font-mono text-xs text-crimson sm:text-sm">
+                <span class="text-muted">kryptonite@kryptonnews:~$</span>
+                ls ./interests
+              </p>
+
+              <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {focusAreas.map((area) => (
+                  <div class="group flex min-w-0 items-center gap-3 rounded-lg border border-border/60 bg-background/40 px-3 py-3 transition-all duration-300 hover:border-crimson/40 hover:bg-crimson-muted/20 sm:px-4">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-md border border-crimson/20 bg-crimson-muted/40 font-mono text-[10px] font-bold text-crimson-hover transition-colors group-hover:border-crimson/50">
+                      {area.code}
+                    </span>
+
+                    <span class="min-w-0">
+                      <span class="block text-sm font-medium text-foreground">
+                        {area.name}
+                      </span>
+                      <span class="mt-0.5 block text-xs leading-relaxed text-muted">
+                        {area.detail}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="h-px bg-border/70"></div>
+
+            <!-- Closing -->
+            <div>
+              <p class="font-mono text-xs text-crimson sm:text-sm">
+                <span class="text-muted">kryptonite@kryptonnews:~$</span>
+                echo $PHILOSOPHY
+              </p>
+
+              <p class="mt-4 border-l-2 border-crimson/60 pl-4 text-sm italic leading-relaxed text-foreground sm:text-base">
+                "Understand deeply. Experiment relentlessly. Document everything. Share knowledge."
+              </p>
+            </div>
+
+            <!-- Terminal prompt -->
+            <div class="flex items-center gap-2 font-mono text-xs text-muted">
+              <span class="text-crimson">kryptonite@kryptonnews:~$</span>
+              <span>_</span>
+              <span class="inline-block h-4 w-1.5 animate-pulse bg-crimson"></span>
+            </div>
+
+          </div>
         </div>
+      </div>
+    </section>
+    <!-- Connect Section -->
+    <section
+      id="connect"
+      class="relative scroll-mt-20 border-t border-border/40 py-16 sm:scroll-mt-24 sm:py-20 md:py-28"
+    >
+      <div class="mx-auto max-w-5xl">
+
+        <!-- Section heading -->
+        <div class="mb-10 text-center sm:mb-14">
+          <span class="terminal-kicker">04 / CONNECT</span>
+
+          <h2 class="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+            Find me <span class="text-crimson">online.</span>
+          </h2>
+
+          <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+            Follow my work, explore my technical journey and connect with me
+            across these platforms.
+          </p>
+        </div>
+
+        <!-- Social cards -->
+        <div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+          <!-- GitHub -->
+          <a
+            href="https://github.com/Lovaxcoding"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-crimson/50 hover:bg-surface/60"
+            aria-label="Visit my GitHub profile"
+          >
+            <div class="flex items-center justify-between">
+              <span class="flex size-11 items-center justify-center rounded-xl border border-border bg-background/70 text-foreground transition-colors group-hover:border-crimson/40 group-hover:text-crimson-hover">
+                <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.05c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.21 3.26.92.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.15 1.78 1.15 3 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.03.76 2.08V22c0 .29.2.63.77.52A11.1 11.1 0 0 0 12 .9Z"/>
+                </svg>
+              </span>
+
+              <span class="font-mono text-[10px] tracking-widest text-muted">
+                01 / CODE
+              </span>
+            </div>
+
+            <h3 class="mt-6 text-lg font-semibold text-foreground transition-colors group-hover:text-crimson-hover">
+              GitHub
+            </h3>
+
+            <p class="mt-1 font-mono text-xs text-crimson-hover">
+              @Lovaxcoding
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-muted">
+              Explore my repositories, projects, experiments and cybersecurity tools.
+            </p>
+
+            <span class="mt-6 flex items-center gap-2 font-mono text-xs text-muted transition-colors group-hover:text-crimson-hover">
+              Explore profile
+              <span class="transition-transform group-hover:translate-x-1">→</span>
+            </span>
+          </a>
+
+          <!-- TryHackMe -->
+          <a
+            href="https://tryhackme.com/p/Etern4lBlue"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-crimson/50 hover:bg-surface/60"
+            aria-label="Visit my TryHackMe profile"
+          >
+            <div class="flex items-center justify-between">
+              <span class="flex size-11 items-center justify-center rounded-xl border border-border bg-background/70 text-foreground transition-colors group-hover:border-crimson/40 group-hover:text-crimson-hover">
+                <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true">
+                  <path d="M12 1.5 2.5 6.75v10.5L12 22.5l9.5-5.25V6.75L12 1.5Zm0 2.2 6.9 3.8L12 11.3 5.1 7.5 12 3.7ZM4.5 9.1l6.4 3.55v7.1l-6.4-3.55V9.1Zm8.6 10.65v-7.1l6.4-3.55v7.1l-6.4 3.55Z"/>
+                </svg>
+              </span>
+
+              <span class="font-mono text-[10px] tracking-widest text-muted">
+                02 / LABS
+              </span>
+            </div>
+
+            <h3 class="mt-6 text-lg font-semibold text-foreground transition-colors group-hover:text-crimson-hover">
+              TryHackMe
+            </h3>
+
+            <p class="mt-1 font-mono text-xs text-crimson-hover">
+              @Etern4lBlue
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-muted">
+              Follow my hands-on cybersecurity learning journey through rooms,
+              challenges and practical labs.
+            </p>
+
+            <span class="mt-6 flex items-center gap-2 font-mono text-xs text-muted transition-colors group-hover:text-crimson-hover">
+              View profile
+              <span class="transition-transform group-hover:translate-x-1">→</span>
+            </span>
+          </a>
+
+          <!-- LinkedIn -->
+          <a
+            href="https://www.linkedin.com/in/lovasoa-nantenaina-b178bb444/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-crimson/50 hover:bg-surface/60 sm:col-span-2 lg:col-span-1"
+            aria-label="Visit my LinkedIn profile"
+          >
+            <div class="flex items-center justify-between">
+              <span class="flex size-11 items-center justify-center rounded-xl border border-border bg-background/70 text-foreground transition-colors group-hover:border-crimson/40 group-hover:text-crimson-hover">
+                <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true">
+                  <path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.45H4.98V9h2.95v9.45ZM6.45 7.71a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12 10.74H15.5v-4.6c0-1.1-.02-2.51-1.53-2.51-1.54 0-1.78 1.2-1.78 2.43v4.68H9.25V9h2.82v1.29h.04c.39-.74 1.35-1.53 2.78-1.53 2.97 0 3.56 1.96 3.56 4.5v5.19Z"/>
+                </svg>
+              </span>
+
+              <span class="font-mono text-[10px] tracking-widest text-muted">
+                03 / NETWORK
+              </span>
+            </div>
+
+            <h3 class="mt-6 text-lg font-semibold text-foreground transition-colors group-hover:text-crimson-hover">
+              LinkedIn
+            </h3>
+
+            <p class="mt-1 font-mono text-xs text-crimson-hover">
+              Professional profile
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-muted">
+              Connect with me professionally and follow my academic and
+              cybersecurity activities.
+            </p>
+
+            <span class="mt-6 flex items-center gap-2 font-mono text-xs text-muted transition-colors group-hover:text-crimson-hover">
+              Connect
+              <span class="transition-transform group-hover:translate-x-1">→</span>
+            </span>
+          </a>
+          <!-- Discord -->
+          <a
+            href="https://discord.com/users/1567672323014656080"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-crimson/50 hover:bg-surface/60"
+            aria-label="View my Discord profile"
+          >
+            <div class="flex items-center justify-between">
+              <span class="flex size-11 items-center justify-center rounded-xl border border-border bg-background/70 text-foreground transition-colors group-hover:border-crimson/40 group-hover:text-crimson-hover">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-6"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M19.73 5.1a19.3 19.3 0 0 0-4.74-1.47l-.58 1.18a17.9 17.9 0 0 0-5.4 0l-.59-1.18A19.2 19.2 0 0 0 3.7 5.1C.7 9.54-.1 13.87.3 18.14a19.5 19.5 0 0 0 5.8 2.94l1.25-2.04c-.68-.25-1.33-.57-1.94-.94l.47-.37a13.9 13.9 0 0 0 12.25 0l.48.37c-.62.37-1.27.69-1.95.94l1.25 2.04a19.4 19.4 0 0 0 5.8-2.94c.47-4.95-.8-9.24-3.98-13.04ZM8.5 14.8c-1.13 0-2.05-1.03-2.05-2.3s.9-2.3 2.05-2.3 2.06 1.04 2.05 2.3c0 1.27-.9 2.3-2.05 2.3Zm7 0c-1.13 0-2.05-1.03-2.05-2.3s.9-2.3 2.05-2.3 2.06 1.04 2.05 2.3c0 1.27-.9 2.3-2.05 2.3Z" />
+                </svg>
+              </span>
+
+              <span class="font-mono text-[10px] tracking-widest text-muted">
+                04 / COMMUNITY
+              </span>
+            </div>
+
+            <h3 class="mt-6 text-lg font-semibold text-foreground transition-colors group-hover:text-crimson-hover">
+              Discord
+            </h3>
+
+            <p class="mt-1 font-mono text-xs text-crimson-hover">
+              @Kryptonite
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-muted">
+              Reach out, exchange ideas and connect for cybersecurity discussions
+              and knowledge sharing.
+            </p>
+
+            <span class="mt-6 flex items-center gap-2 font-mono text-xs text-muted transition-colors group-hover:text-crimson-hover">
+              View profile
+              <span class="transition-transform group-hover:translate-x-1">→</span>
+            </span>
+          </a>
+
+        </div>
+
+        <!-- Closing line -->
+        <p class="mt-8 text-center font-mono text-[10px] tracking-wider text-subtle sm:mt-10 sm:text-xs">
+          <span class="text-crimson">[</span>
+          OPEN TO KNOWLEDGE SHARING & COLLABORATION
+          <span class="text-crimson">]</span>
+        </p>
+
       </div>
     </section>
   </main>
