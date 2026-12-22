@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PublicationCard from '../../components/PublicationCard.astro';
+import PublicationFilters from '../../components/PublicationFilters.astro';
+import PublicationSearch from '../../components/PublicationSearch.astro';
+
+import { getCollection } from 'astro:content';
+
+const entries = await getCollection(
+  'writeups',
+  ({ data }) => !data.draft
+);
+
+const categories = [
+  ...new Set(entries.map((entry) => entry.data.category)),
+];
+
+const tags = [
+  ...new Set(entries.flatMap((entry) => entry.data.tags)),
+];
+
+const writeups = [...entries].sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+---
+
+<BaseLayout
+  title="CTF Writeups — KryptonNews"
+  description="Capture the Flag writeups, challenge solutions and technical walkthroughs."
+>
+  <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-16 sm:py-20">
+    <header class="mb-12">
+      <p class="terminal-kicker">02 / Archive</p>
+
+      <h1 class="mt-4 text-4xl font-bold tracking-tight text-foreground">
+        CTF Writeups<span class="text-crimson">.</span>
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-muted">
+        Technical walkthroughs, exploitation techniques and solutions
+        to cybersecurity challenges.
+      </p>
+
+      <p class="mt-5 font-mono text-xs text-subtle">
+        {writeups.length.toString().padStart(2, '0')} CHALLENGES DOCUMENTED
+      </p>
+    </header>
+
+    <div class="space-y-8">
+      <PublicationSearch placeholder="Search CTFs, challenges, techniques..." />
+
+      <PublicationFilters
+        categories={categories}
+        tags={tags}
+      />
+    </div>
+
+    <div
+      data-publication-list
+      class="mt-10 grid gap-4 sm:grid-cols-2"
+    >
+      {writeups.map((writeup) => {
+        const { data } = writeup;
+
+        const difficulty = data.difficulty
+          ? ` · ${data.difficulty}`
+          : '';
+
+        const points = data.points !== undefined
+          ? ` · ${data.points} pts`
+          : '';
+
+        const label =
+          `${data.ctfName} · ${data.ctfYear}${difficulty}${points}`;
+
+        return (
+          <PublicationCard
+            title={data.title}
+            description={data.description}
+            href={`${import.meta.env.BASE_URL}writeups/${writeup.id}/`}
+            collection="CTF Write-up"
+            category={data.category}
+            pubDate={data.pubDate}
+            tags={data.tags}
+            label={label}
+          />
+        );
+      })}
+    </div>
+  </main>
+</BaseLayout>

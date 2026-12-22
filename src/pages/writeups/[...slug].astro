@@ -1,0 +1,44 @@
+---
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const writeups = await getCollection(
+    'writeups',
+    ({ data }) => !data.draft
+  );
+
+  return writeups.map((writeup) => ({
+    params: { slug: writeup.id },
+    props: { writeup },
+  }));
+}
+
+const { writeup } = Astro.props;
+const { Content, headings } = await render(writeup);
+
+const details = [
+  { label: 'CTF', value: writeup.data.ctfName },
+  { label: 'Year', value: String(writeup.data.ctfYear) },
+  { label: 'Challenge', value: writeup.data.challengeName },
+  ...(writeup.data.difficulty
+    ? [{ label: 'Difficulty', value: writeup.data.difficulty }]
+    : []),
+  ...(writeup.data.points !== undefined
+    ? [{ label: 'Points', value: String(writeup.data.points) }]
+    : []),
+];
+---
+
+<PostLayout
+  title={writeup.data.title}
+  description={writeup.data.description}
+  category={writeup.data.category}
+  author={writeup.data.author}
+  pubDate={writeup.data.pubDate}
+  tags={writeup.data.tags}
+  details={details}
+  headings={headings}
+>
+  <Content />
+</PostLayout>

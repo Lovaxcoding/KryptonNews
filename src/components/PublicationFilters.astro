@@ -1,0 +1,327 @@
+
+---
+interface Props {
+  categories: string[];
+  tags?: string[];
+}
+
+const {
+  categories,
+  tags = [],
+} = Astro.props;
+
+const uniqueCategories = [...new Set(categories)].sort((a, b) =>
+  a.localeCompare(b)
+);
+
+const uniqueTags = [...new Set(tags)].sort((a, b) =>
+  a.localeCompare(b)
+);
+---
+
+<section
+  id="publication-filters"
+  class="space-y-6"
+  aria-label="Publication filters"
+>
+  <!-- CATEGORY FILTERS -->
+  <div>
+    <p class="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-subtle">
+      <span class="text-crimson">01.</span> Categories
+    </p>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        data-filter-category="all"
+        aria-pressed="true"
+        class="filter-chip filter-chip-active"
+      >
+        All
+      </button>
+
+      {uniqueCategories.map((category) => (
+        <button
+          type="button"
+          data-filter-category={category.toLowerCase()}
+          aria-pressed="false"
+          class="filter-chip"
+        >
+          {category}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- TAG FILTERS -->
+  {uniqueTags.length > 0 && (
+    <div>
+      <p class="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-subtle">
+        <span class="text-crimson">02.</span> Tags
+      </p>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-filter-tag="all"
+          aria-pressed="true"
+          class="filter-chip filter-chip-active"
+        >
+          All tags
+        </button>
+
+        {uniqueTags.map((tag) => (
+          <button
+            type="button"
+            data-filter-tag={tag.toLowerCase()}
+            aria-pressed="false"
+            class="filter-chip"
+          >
+            #{tag}
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <!-- RESULTS AND SORTING -->
+  <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
+    <p
+      id="publication-result-count"
+      class="font-mono text-xs text-muted"
+      aria-live="polite"
+    >
+      <span class="text-crimson">0</span> publications
+    </p>
+
+    <label class="flex items-center gap-3 font-mono text-xs text-muted">
+      Sort by
+
+      <select
+        id="publication-sort"
+        class="rounded-md border border-border bg-surface px-3 py-2 text-xs text-foreground outline-none transition focus:border-crimson"
+      >
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="title">Title A–Z</option>
+      </select>
+    </label>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div
+    id="publication-empty"
+    class="hidden rounded-lg border border-dashed border-border bg-surface/50 px-6 py-12 text-center"
+  >
+    <p class="font-mono text-sm text-crimson-hover">
+      [ NO MATCHES FOUND ]
+    </p>
+    <p class="mt-3 text-sm text-muted">
+      Try another search term or change your filters.
+    </p>
+  </div>
+</section>
+
+<script>
+  function initializePublicationFilters() {
+    const root = document.querySelector<HTMLElement>(
+      '#publication-filters'
+    );
+
+    if (!root || root.dataset.initialized === 'true') return;
+
+    root.dataset.initialized = 'true';
+
+    const list = document.querySelector<HTMLElement>(
+      '[data-publication-list]'
+    );
+
+    if (!list) return;
+
+    const resultCount = root.querySelector<HTMLElement>(
+      '#publication-result-count'
+    );
+
+    const emptyState = root.querySelector<HTMLElement>(
+      '#publication-empty'
+    );
+
+    const sortSelect = root.querySelector<HTMLSelectElement>(
+      '#publication-sort'
+    );
+
+    const categoryButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-category]')
+    );
+
+    const tagButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-tag]')
+    );
+
+    let selectedCategory = 'all';
+    let selectedTag = 'all';
+    let searchQuery = '';
+
+    function getCards() {
+      return Array.from(
+        list.querySelectorAll<HTMLElement>('[data-publication-card]')
+      );
+    }
+
+    function setActiveButton(
+      buttons: HTMLButtonElement[],
+      selectedValue: string,
+      attribute: 'data-filter-category' | 'data-filter-tag'
+    ) {
+      buttons.forEach((button) => {
+        const active = button.getAttribute(attribute) === selectedValue;
+
+        button.classList.toggle('filter-chip-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function sortCards(cards: HTMLElement[]) {
+      const sortMode = sortSelect?.value ?? 'newest';
+
+      return [...cards].sort((a, b) => {
+        if (sortMode === 'title') {
+          return (a.dataset.title ?? '').localeCompare(
+            b.dataset.title ?? '',
+            undefined,
+            { sensitivity: 'base' }
+          );
+        }
+
+        const dateA = Number(a.dataset.date ?? 0);
+        const dateB = Number(b.dataset.date ?? 0);
+
+        return sortMode === 'oldest'
+          ? dateA - dateB
+          : dateB - dateA;
+      });
+    }
+
+    function updatePublications() {
+      const cards = getCards();
+
+      const visibleCards = cards.filter((card) => {
+        const category = card.dataset.category ?? '';
+        const tags = (card.dataset.tags ?? '').split('|').filter(Boolean);
+        const searchableText = card.dataset.search ?? '';
+
+        const matchesCategory =
+          selectedCategory === 'all' ||
+          category === selectedCategory;
+
+        const matchesTag =
+          selectedTag === 'all' ||
+          tags.includes(selectedTag);
+
+        const matchesSearch =
+          !searchQuery ||
+          searchableText.includes(searchQuery);
+
+        return matchesCategory && matchesTag && matchesSearch;
+      });
+
+      const visibleSet = new Set(visibleCards);
+
+      cards.forEach((card) => {
+        card.hidden = !visibleSet.has(card);
+      });
+
+      sortCards(visibleCards).forEach((card) => {
+        list.appendChild(card);
+      });
+
+      if (resultCount) {
+        resultCount.innerHTML =
+          `<span class="text-crimson">${visibleCards.length}</span> / ${cards.length} publications`;
+      }
+
+      emptyState?.classList.toggle(
+        'hidden',
+        visibleCards.length !== 0
+      );
+
+      list.classList.toggle(
+        'hidden',
+        visibleCards.length === 0
+      );
+    }
+
+    categoryButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        selectedCategory = button.dataset.filterCategory ?? 'all';
+
+        setActiveButton(
+          categoryButtons,
+          selectedCategory,
+          'data-filter-category'
+        );
+
+        updatePublications();
+      });
+    });
+
+    tagButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        selectedTag = button.dataset.filterTag ?? 'all';
+
+        setActiveButton(
+          tagButtons,
+          selectedTag,
+          'data-filter-tag'
+        );
+
+        updatePublications();
+      });
+    });
+
+    sortSelect?.addEventListener('change', updatePublications);
+
+    window.addEventListener('publication-search', ((event: Event) => {
+      const customEvent = event as CustomEvent<{ query: string }>;
+      searchQuery = customEvent.detail?.query ?? '';
+      updatePublications();
+    }) as EventListener);
+
+    updatePublications();
+  }
+
+  initializePublicationFilters();
+  document.addEventListener('astro:page-load', initializePublicationFilters);
+</script>
+
+<style>
+  .filter-chip {
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--surface);
+    padding: 0.45rem 0.75rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .filter-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent-hover);
+  }
+
+  .filter-chip-active {
+    border-color: var(--accent);
+    background: var(--accent-muted);
+    color: var(--accent-hover);
+  }
+
+  .filter-chip:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 3px;
+  }
+</style>

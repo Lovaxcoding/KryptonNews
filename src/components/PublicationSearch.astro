@@ -1,0 +1,92 @@
+
+---
+interface Props {
+  placeholder?: string;
+}
+
+const {
+  placeholder = 'Search publications, topics, tags...',
+} = Astro.props;
+---
+
+<div class="relative w-full">
+  <label for="publication-search" class="sr-only">
+    Search publications
+  </label>
+
+  <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-muted">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.35-4.35" />
+    </svg>
+  </div>
+
+  <input
+    id="publication-search"
+    type="search"
+    autocomplete="off"
+    placeholder={placeholder}
+    class="w-full rounded-lg border border-border bg-surface py-3 pl-11 pr-12 font-mono text-sm text-foreground outline-none transition placeholder:text-subtle focus:border-crimson focus:ring-1 focus:ring-crimson/30"
+  />
+
+  <kbd class="pointer-events-none absolute inset-y-0 right-4 flex items-center font-mono text-[10px] text-subtle">
+    /
+  </kbd>
+</div>
+
+<script>
+  const searchInput = document.querySelector<HTMLInputElement>(
+    '#publication-search'
+  );
+
+  if (searchInput && searchInput.dataset.initialized !== 'true') {
+    searchInput.dataset.initialized = 'true';
+
+    searchInput.addEventListener('input', () => {
+      window.dispatchEvent(
+        new CustomEvent('publication-search', {
+          detail: {
+            query: searchInput.value.trim().toLowerCase(),
+          },
+        })
+      );
+    });
+
+    // Raccourci clavier "/" pour accéder à la recherche.
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+
+      const isTyping =
+        target?.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '');
+
+      if (
+        event.key === '/' &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !isTyping
+      ) {
+        event.preventDefault();
+        searchInput.focus();
+      }
+
+      if (event.key === 'Escape' && document.activeElement === searchInput) {
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        searchInput.blur();
+      }
+    });
+  }
+</script>

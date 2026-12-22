@@ -1,0 +1,319 @@
+
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const [articles, writeups, research] = await Promise.all([
+  getCollection('articles', ({ data }) => !data.draft),
+  getCollection('writeups', ({ data }) => !data.draft),
+  getCollection('research', ({ data }) => !data.draft),
+]);
+
+const publications = [
+  ...articles.map((entry) => ({
+    ...entry,
+    collection: 'Article',
+    path: 'articles',
+  })),
+  ...writeups.map((entry) => ({
+    ...entry,
+    collection: 'CTF Write-up',
+    path: 'writeups',
+  })),
+  ...research.map((entry) => ({
+    ...entry,
+    collection: 'Research',
+    path: 'research',
+  })),
+]
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+  .slice(0, 4);
+
+const focusAreas = [
+  {
+    name: 'Web Security',
+    detail: 'XSS, IDOR, SSRF, authentication and application security.',
+    code: 'WEB',
+  },
+  {
+    name: 'Binary Exploitation',
+    detail: 'Memory corruption, heap exploitation and ROP chains.',
+    code: 'PWN',
+  },
+  {
+    name: 'Reverse Engineering',
+    detail: 'Binary analysis, debugging and program internals.',
+    code: 'REV',
+  },
+  {
+    name: 'Cryptography',
+    detail: 'Cryptographic primitives, attacks and implementation flaws.',
+    code: 'CRYPTO',
+  },
+];
+---
+
+<BaseLayout
+  title="KryptonNews — Cybersecurity Research & Write-ups"
+  description="Technical articles, cybersecurity research, reverse engineering and CTF write-ups by Kryptonite."
+>
+  <main class="mx-auto w-full max-w-6xl flex-1 px-6">
+
+    <!-- HERO -->
+    <section class="relative overflow-hidden py-24 sm:py-32">
+      <div
+        class="pointer-events-none absolute -right-32 top-10 size-96 rounded-full bg-crimson/10 blur-[100px]"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative">
+        <div class="mb-8 flex items-center gap-3 font-mono text-xs text-muted">
+          <span class="size-2 animate-pulse rounded-full bg-crimson shadow-[0_0_10px_var(--accent)]"></span>
+          <span>INDEPENDENT CYBERSECURITY PUBLICATION</span>
+          <span class="text-crimson">/</span>
+          <span class="text-subtle">EST. 2026</span>
+        </div>
+
+        <h1 class="max-w-4xl text-5xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-7xl">
+          Understanding systems.
+          <span class="block text-crimson-hover">
+            Breaking assumptions.
+          </span>
+        </h1>
+
+        <p class="mt-8 max-w-2xl text-lg leading-relaxed text-muted">
+          A technical space dedicated to cybersecurity, vulnerability
+          research, reverse engineering and offensive security.
+          Exploring how systems work — and where they break.
+        </p>
+
+        <div class="mt-10 flex flex-wrap gap-4">
+          <a
+            href="#writing"
+            class="inline-flex items-center gap-3 rounded-md bg-crimson px-5 py-3 font-mono text-sm font-semibold text-white transition hover:bg-crimson-hover crimson-glow"
+          >
+            Explore publications
+            <span aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            href="#about"
+            class="inline-flex items-center gap-3 rounded-md border border-border px-5 py-3 font-mono text-sm text-foreground transition hover:border-crimson/60 hover:text-crimson-hover"
+          >
+            About KryptonNews
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <!-- ARCHIVE NAVIGATION -->
+        <nav
+          aria-label="Publication archives"
+          class="mt-12 grid max-w-2xl gap-3 sm:grid-cols-3"
+        >
+          <a
+            href={`${import.meta.env.BASE_URL}articles/`}
+            class="group rounded-lg border border-border bg-surface p-4 transition hover:border-crimson/60"
+          >
+            <span class="font-mono text-xs text-crimson">01 / WRITING</span>
+            <span class="mt-3 block font-semibold text-foreground transition group-hover:text-crimson-hover">
+              Articles ↗
+            </span>
+            <span class="mt-1 block text-xs text-muted">
+              Technical publications
+            </span>
+          </a>
+
+          <a
+            href={`${import.meta.env.BASE_URL}writeups/`}
+            class="group rounded-lg border border-border bg-surface p-4 transition hover:border-crimson/60"
+          >
+            <span class="font-mono text-xs text-crimson">02 / CTF</span>
+            <span class="mt-3 block font-semibold text-foreground transition group-hover:text-crimson-hover">
+              Writeups ↗
+            </span>
+            <span class="mt-1 block text-xs text-muted">
+              Challenge walkthroughs
+            </span>
+          </a>
+
+          <a
+            href={`${import.meta.env.BASE_URL}research/`}
+            class="group rounded-lg border border-border bg-surface p-4 transition hover:border-crimson/60"
+          >
+            <span class="font-mono text-xs text-crimson">03 / LAB</span>
+            <span class="mt-3 block font-semibold text-foreground transition group-hover:text-crimson-hover">
+              Research ↗
+            </span>
+            <span class="mt-1 block text-xs text-muted">
+              Technical investigations
+            </span>
+          </a>
+        </nav>
+
+        <div class="mt-16 max-w-xl border-l-2 border-crimson/60 bg-surface/70 py-4 pl-5">
+          <p class="font-mono text-xs text-subtle">
+            <span class="text-crimson">root</span>@kryptonnews:~$
+            <span class="text-foreground"> whoami</span>
+          </p>
+          <p class="mt-2 font-mono text-sm text-muted">
+            curious mind<span class="text-crimson">_</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOCUS AREAS -->
+    <section
+      id="research"
+      class="scroll-mt-24 border-t border-border py-16 sm:py-20"
+    >
+      <div class="mb-10">
+        <p class="terminal-kicker">01 / Areas of interest</p>
+        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+          Explore the domains
+        </h2>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+          The technical fields explored through experiments, analysis and
+          hands-on security research.
+        </p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {focusAreas.map((item, index) => (
+          <article class="group relative overflow-hidden rounded-lg border border-border bg-surface p-6 transition duration-200 hover:-translate-y-1 hover:border-crimson/60">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-crimson">
+                0{index + 1}
+              </span>
+              <span class="font-mono text-xs text-subtle">
+                [{item.code}]
+              </span>
+            </div>
+
+            <div class="mt-8 h-px w-10 bg-crimson/60 transition-all duration-300 group-hover:w-16 group-hover:bg-crimson-hover"></div>
+
+            <h3 class="mt-5 text-lg font-semibold text-foreground">
+              {item.name}
+            </h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-muted">
+              {item.detail}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- PUBLICATIONS -->
+    <section
+      id="writing"
+      class="scroll-mt-24 border-t border-border py-16 sm:py-20"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="terminal-kicker">02 / Knowledge & exploration</p>
+          <h2 class="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+            Latest publications
+          </h2>
+          <p class="mt-3 text-sm text-muted">
+            Write-ups, technical articles and research notes.
+          </p>
+        </div>
+
+        <span class="font-mono text-xs text-muted">
+          [{publications.length} / 04]
+        </span>
+      </div>
+
+      {publications.length > 0 ? (
+        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+          {publications.map((publication, index) => (
+            <article class="group relative rounded-lg border border-border bg-surface p-6 transition duration-200 hover:border-crimson/60">
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-crimson-hover">
+                  {publication.collection}
+                </span>
+
+                <time
+                  class="font-mono text-xs text-subtle"
+                  datetime={publication.data.pubDate.toISOString()}
+                >
+                  {publication.data.pubDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </time>
+              </div>
+
+              <a
+                href={`${import.meta.env.BASE_URL}${publication.path}/${publication.id}/`}
+                class="mt-6 block text-xl font-semibold tracking-tight text-foreground transition group-hover:text-crimson-hover"
+              >
+                <span class="absolute inset-0" aria-hidden="true"></span>
+                {publication.data.title}
+              </a>
+
+              <p class="mt-3 text-sm leading-relaxed text-muted">
+                {publication.data.description}
+              </p>
+
+              <div class="mt-6 flex items-center justify-between gap-3 border-t border-border pt-4">
+                <span class="font-mono text-xs text-subtle">
+                  {publication.data.category}
+                </span>
+
+                <span class="font-mono text-xs text-crimson transition group-hover:translate-x-1">
+                  READ <span aria-hidden="true">↗</span>
+                </span>
+              </div>
+
+              <span class="pointer-events-none absolute right-6 top-14 font-mono text-4xl font-bold text-foreground/[0.035]">
+                0{index + 1}
+              </span>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="mt-10 rounded-lg border border-dashed border-border bg-surface/50 px-6 py-16 text-center">
+          <p class="font-mono text-sm text-crimson-hover">
+            [ NO PUBLICATIONS FOUND ]
+          </p>
+          <p class="mt-3 text-sm text-muted">
+            Articles, CTF write-ups and technical investigations will appear here.
+          </p>
+        </div>
+      )}
+    </section>
+
+    <!-- ABOUT -->
+    <section
+      id="about"
+      class="scroll-mt-24 border-t border-border py-20"
+    >
+      <p class="terminal-kicker">03 / About</p>
+
+      <h2 class="mt-4 text-3xl font-semibold tracking-tight text-foreground">
+        Built on curiosity.
+      </h2>
+
+      <p class="mt-6 max-w-2xl text-base leading-relaxed text-muted">
+        KryptonNews is a personal technical publication by Kryptonite,
+        documenting cybersecurity research, practical experiments,
+        CTF challenges and technical discoveries.
+      </p>
+
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-muted">
+        The goal is simple: understand the underlying mechanisms,
+        question assumptions and share what the process reveals.
+      </p>
+
+      <div class="mt-8 font-mono text-xs text-subtle">
+        <span class="text-crimson">></span>
+        Learn. Investigate. Understand.
+        <span class="animate-pulse text-crimson">_</span>
+      </div>
+    </section>
+
+  </main>
+</BaseLayout>

@@ -1,0 +1,155 @@
+
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { slugifyTag } from '../../utils/tags';
+
+const [articles, writeups, research] = await Promise.all([
+  getCollection('articles', ({ data }) => !data.draft),
+  getCollection('writeups', ({ data }) => !data.draft),
+  getCollection('research', ({ data }) => !data.draft),
+]);
+
+const publications = [
+  ...articles,
+  ...writeups,
+  ...research,
+];
+
+// Aggregate tags and count publications.
+const tagMap = new Map<
+  string,
+  { name: string; slug: string; count: number }
+>();
+
+for (const publication of publications) {
+  // Avoid counting the same tag twice in one publication.
+  const uniqueTags = new Map(
+    publication.data.tags.map((tag) => [
+      slugifyTag(tag),
+      tag.trim(),
+    ])
+  );
+
+  for (const [slug, name] of uniqueTags) {
+    if (!slug) continue;
+
+    const existing = tagMap.get(slug);
+
+    if (existing) {
+      existing.count += 1;
+    } else {
+      tagMap.set(slug, {
+        name,
+        slug,
+        count: 1,
+      });
+    }
+  }
+}
+
+const tags = [...tagMap.values()].sort(
+  (a, b) =>
+    b.count - a.count ||
+    a.name.localeCompare(b.name)
+);
+
+const totalPublications = publications.length;
+---
+
+<BaseLayout
+  title="Tags — KryptonNews"
+  description="Explore all cybersecurity topics and publications through tags."
+>
+  <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-16 sm:py-20">
+
+    <!-- HEADER -->
+    <header class="mb-12">
+      <p class="terminal-kicker">04 / Knowledge index</p>
+
+      <h1 class="mt-4 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        Explore by tags<span class="text-crimson">.</span>
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-muted">
+        Discover articles, CTF write-ups and research projects
+        grouped by cybersecurity topics and technologies.
+      </p>
+    </header>
+
+    <!-- STATISTICS -->
+    <section class="mb-10 grid grid-cols-2 gap-4 sm:max-w-md">
+      <div class="rounded-lg border border-border bg-surface p-5">
+        <p class="font-mono text-xs text-subtle">TOTAL TAGS</p>
+        <p class="mt-2 text-3xl font-bold text-crimson-hover">
+          {tags.length.toString().padStart(2, '0')}
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-border bg-surface p-5">
+        <p class="font-mono text-xs text-subtle">PUBLICATIONS</p>
+        <p class="mt-2 text-3xl font-bold text-foreground">
+          {totalPublications.toString().padStart(2, '0')}
+        </p>
+      </div>
+    </section>
+
+    <!-- TAG INDEX -->
+    <section class="border-t border-border pt-8">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="terminal-kicker">Available topics</p>
+          <h2 class="mt-2 text-xl font-semibold text-foreground">
+            All tags
+          </h2>
+        </div>
+
+        <span class="font-mono text-xs text-subtle">
+          [{tags.length} ENTRIES]
+        </span>
+      </div>
+
+      {tags.length > 0 ? (
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {tags.map((tag, index) => (
+            <a
+              href={`${import.meta.env.BASE_URL}tags/${tag.slug}/`}
+              class="group flex items-center justify-between gap-4 rounded-lg border border-border bg-surface p-5 transition duration-200 hover:-translate-y-1 hover:border-crimson/60"
+            >
+              <div class="min-w-0">
+                <span class="font-mono text-xs text-subtle">
+                  {String(index + 1).padStart(2, '0')} /
+                </span>
+
+                <h3 class="mt-2 truncate font-semibold text-foreground transition group-hover:text-crimson-hover">
+                  #{tag.name}
+                </h3>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-3">
+                <span class="font-mono text-xs text-muted">
+                  {tag.count.toString().padStart(2, '0')}
+                </span>
+
+                <span class="text-crimson transition group-hover:translate-x-1">
+                  ↗
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-lg border border-dashed border-border bg-surface/50 px-6 py-16 text-center">
+          <p class="font-mono text-sm text-crimson-hover">
+            [ NO TAGS FOUND ]
+          </p>
+
+          <p class="mt-3 text-sm text-muted">
+            Tags will appear here when publications are added.
+          </p>
+        </div>
+      )}
+    </section>
+
+  </main>
+</BaseLayout>

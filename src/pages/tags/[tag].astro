@@ -1,0 +1,232 @@
+
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PublicationCard from '../../components/PublicationCard.astro';
+import PublicationFilters from '../../components/PublicationFilters.astro';
+import PublicationSearch from '../../components/PublicationSearch.astro';
+
+import { getCollection } from 'astro:content';
+import { slugifyTag } from '../../utils/tags';
+
+interface Publication {
+  title: string;
+  description: string;
+  href: string;
+  collection: 'Article' | 'CTF Write-up' | 'Research';
+  category: string;
+  pubDate: Date;
+  tags: string[];
+  label?: string;
+}
+
+interface Props {
+  tag: string;
+  publications: Publication[];
+}
+
+export async function getStaticPaths() {
+  const [articles, writeups, research] = await Promise.all([
+    getCollection('articles', ({ data }) => !data.draft),
+    getCollection('writeups', ({ data }) => !data.draft),
+    getCollection('research', ({ data }) => !data.draft),
+  ]);
+
+  const allPublications = [
+    ...articles.map((entry) => ({
+      entry,
+      collection: 'Article' as const,
+      path: 'articles',
+    })),
+    ...writeups.map((entry) => ({
+      entry,
+      collection: 'CTF Write-up' as const,
+      path: 'writeups',
+    })),
+    ...research.map((entry) => ({
+      entry,
+      collection: 'Research' as const,
+      path: 'research',
+    })),
+  ];
+
+  const tagMap = new Map<
+    string,
+    {
+      name: string;
+      publications: Publication[];
+    }
+  >();
+
+  for (const item of allPublications) {
+    const { entry, collection, path } = item;
+    const { data } = entry;
+
+    const uniqueTags = new Map(
+      data.tags.map((tag) => [
+        slugifyTag(tag),
+        tag.trim(),
+      ])
+    );
+
+    for (const [slug, name] of uniqueTags) {
+      if (!slug) continue;
+
+      if (!tagMap.has(slug)) {
+        tagMap.set(slug, {
+          name,
+          publications: [],
+        });
+      }
+
+      const label =
+        collection === 'CTF Write-up'
+          ? `${entry.data.ctfName} · ${entry.data.ctfYear}${
+              entry.data.difficulty
+                ? ` · ${entry.data.difficulty}`
+                : ''
+            }`
+          : collection === 'Research'
+            ? `${entry.data.researchArea} · ${entry.data.status.toUpperCase()}`
+            : undefined;
+
+      tagMap.get(slug)!.publications.push({
+        title: data.title,
+        description: data.description,
+        href: `${import.meta.env.BASE_URL}${path}/${entry.id}/`,
+        collection,
+        category: data.category,
+        pubDate: data.pubDate,
+        tags: data.tags,
+        label,
+      });
+    }
+  }
+
+  return [...tagMap.entries()].map(([slug, value]) => ({
+    params: { tag: slug },
+    props: {
+      tag: value.name,
+      publications: value.publications.sort(
+        (a, b) => b.pubDate.getTime() - a.pubDate.getTime()
+      ),
+    },
+  }));
+}
+
+const { tag, publications } = Astro.props as Props;
+
+const categories = [
+  ...new Set(publications.map((publication) => publication.category)),
+];
+
+const tags = [
+  ...new Set(publications.flatMap((publication) => publication.tags)),
+];
+---
+
+<BaseLayout
+  title={`#${tag} — KryptonNews`}
+  description={`Explore cybersecurity articles, CTF write-ups and research related to ${tag}.`}
+>
+  <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-16 sm:py-20">
+
+    <!-- BREADCRUMB -->
+    <nav
+      aria-label="Breadcrumb"
+      class="mb-10 font-mono text-xs text-subtle"
+    >
+      <a
+        href={`${import.meta.env.BASE_URL}tags/`}
+        class="transition hover:text-crimson-hover"
+      >
+        TAGS
+      </a>
+
+      <span class="mx-2 text-crimson">/</span>
+
+      <span class="text-foreground">{tag}</span>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="mb-12">
+      <p class="terminal-kicker">04 / Knowledge index / Topic</p>
+
+      <h1 class="mt-4 break-words text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        <span class="text-crimson">#</span>{tag}
+        <span class="text-crimson">.</span>
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-muted">
+        Publications exploring {tag}, including technical articles,
+        CTF write-ups and research investigations.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <div class="rounded-lg border border-border bg-surface px-5 py-4">
+          <p class="font-mono text-xs text-subtle">PUBLICATIONS</p>
+          <p class="mt-2 text-2xl font-bold text-crimson-hover">
+            {publications.length.toString().padStart(2, '0')}
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-border bg-surface px-5 py-4">
+          <p class="font-mono text-xs text-subtle">CATEGORIES</p>
+          <p class="mt-2 text-2xl font-bold text-foreground">
+            {categories.length.toString().padStart(2, '0')}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- PUBLICATIONS -->
+    <section class="border-t border-border pt-8">
+      <div class="mb-8">
+        <p class="terminal-kicker">Related publications</p>
+        <h2 class="mt-2 text-xl font-semibold text-foreground">
+          Explore the collection
+        </h2>
+      </div>
+
+      <div class="space-y-8">
+        <PublicationSearch
+          placeholder={`Search publications tagged ${tag}...`}
+        />
+
+        <PublicationFilters
+          categories={categories}
+          tags={tags}
+        />
+      </div>
+
+      <div
+        data-publication-list
+        class="mt-10 grid gap-4 sm:grid-cols-2"
+      >
+        {publications.map((publication) => (
+          <PublicationCard
+            title={publication.title}
+            description={publication.description}
+            href={publication.href}
+            collection={publication.collection}
+            category={publication.category}
+            pubDate={publication.pubDate}
+            tags={publication.tags}
+            label={publication.label}
+          />
+        ))}
+      </div>
+    </section>
+
+    <!-- BACK LINK -->
+    <div class="mt-16 border-t border-border pt-8">
+      <a
+        href={`${import.meta.env.BASE_URL}tags/`}
+        class="inline-flex items-center gap-3 font-mono text-sm text-muted transition hover:text-crimson-hover"
+      >
+        <span aria-hidden="true">←</span>
+        Back to all tags
+      </a>
+    </div>
+
+  </main>
+</BaseLayout>

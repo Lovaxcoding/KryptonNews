@@ -1,0 +1,128 @@
+
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<header class="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
+    <a
+      href={base}
+      class="group flex items-center gap-3"
+      aria-label="KryptonNews home"
+    >
+      <span class="flex size-9 items-center justify-center rounded-md border border-crimson/40 bg-crimson-muted font-mono text-sm font-bold text-crimson-hover transition group-hover:crimson-glow">
+        K_
+      </span>
+
+      <span class="text-lg font-bold tracking-tight text-foreground">
+        Krypton<span class="text-crimson-hover">News</span><span class="text-crimson">.</span>
+      </span>
+    </a>
+
+    <div class="flex items-center gap-5">
+      <nav aria-label="Main navigation">
+          <ul class="flex items-center gap-5 font-mono text-xs font-medium text-muted sm:gap-7 sm:text-sm">
+            <li>
+              <a href={`${base}#writing`} class="transition hover:text-crimson-hover">
+                <span class="text-crimson">01.</span> Writing
+              </a>
+            </li>
+
+            <li>
+              <a href={`${base}#research`} class="transition hover:text-crimson-hover">
+                <span class="text-crimson">02.</span> Research
+              </a>
+            </li>
+
+            <li>
+              <a href={`${base}tags/`} class="transition hover:text-crimson-hover">
+                <span class="text-crimson">03.</span> Tags
+              </a>
+            </li>
+
+            <li class="hidden sm:block">
+              <a href={`${base}#about`} class="transition hover:text-crimson-hover">
+                <span class="text-crimson">04.</span> About
+              </a>
+            </li>
+          </ul>
+      </nav>
+
+      <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        class="flex size-9 items-center justify-center rounded-md border border-border text-muted transition hover:border-crimson hover:text-crimson-hover"
+        aria-label="Switch to light theme"
+        aria-pressed="false"
+        title="Switch theme"
+      >
+        <svg
+          id="theme-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+  const icon = document.querySelector<SVGElement>('#theme-icon');
+
+  function applyTheme(theme: 'light' | 'dark') {
+    const isLight = theme === 'light';
+
+    document.documentElement.classList.toggle('light', isLight);
+    document.documentElement.classList.toggle('dark', !isLight);
+    document.documentElement.style.colorScheme = theme;
+
+    if (toggle) {
+      toggle.setAttribute('aria-pressed', String(isLight));
+      toggle.setAttribute(
+        'aria-label',
+        isLight ? 'Switch to dark theme' : 'Switch to light theme',
+      );
+      toggle.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+    }
+
+    if (icon) {
+      icon.innerHTML = isLight
+        ? '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.463.402.807a6.5 6.5 0 0 0 8.268 8.268c.344-.215.829-.003.803.397Z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';
+    }
+  }
+
+  const initialTheme = document.documentElement.classList.contains('light')
+    ? 'light'
+    : 'dark';
+
+  applyTheme(initialTheme);
+
+  toggle?.addEventListener('click', () => {
+    const nextTheme = document.documentElement.classList.contains('light')
+      ? 'dark'
+      : 'light';
+
+    try {
+      localStorage.setItem('krypton-theme', nextTheme);
+    } catch {
+      // The theme still changes for the current page if storage is unavailable.
+    }
+
+    applyTheme(nextTheme);
+  });
+</script>
