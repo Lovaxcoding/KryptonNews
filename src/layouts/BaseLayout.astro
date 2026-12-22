@@ -6,14 +6,24 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
 }
 
 const {
   title = 'KryptonNews — Cybersecurity Research & Write-ups',
   description = 'Technical articles, cybersecurity research and CTF write-ups by Kryptonite.',
+  image,
+  imageAlt = 'KryptonNews — Cybersecurity Research & Write-ups',
+  type = 'website',
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const socialImage = image
+  ? new URL(image, Astro.url).toString()
+  : undefined;
 ---
 
 <!doctype html>
@@ -25,12 +35,48 @@ const base = import.meta.env.BASE_URL;
     <meta name="theme-color" content="#101012" />
     <meta name="color-scheme" content="dark light" />
 
+    <!-- Primary SEO -->
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalURL} />
 
-    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="KryptonNews" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:locale" content="en_US" />
+
+    {socialImage && (
+      <>
+        <meta property="og:image" content={socialImage} />
+        <meta property="og:image:alt" content={imageAlt} />
+      </>
+    )}
+
+    <!-- Twitter / X -->
+    <meta
+      name="twitter:card"
+      content={socialImage ? 'summary_large_image' : 'summary'}
+    />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    {socialImage && (
+      <meta name="twitter:image" content={socialImage} />
+    )}
+
+    <!-- Favicons -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href={`${base}favicon.svg`}
+    />
     <link rel="icon" href={`${base}favicon.ico`} />
 
+    <!-- Theme initialization -->
     <script is:inline>
       (() => {
         const root = document.documentElement;
@@ -60,9 +106,9 @@ const base = import.meta.env.BASE_URL;
 
     <Header />
 
-    <main id="main-content" class="relative flex w-full min-w-0 flex-1 flex-col">
+    <div id="main-content" class="relative flex w-full min-w-0 flex-1 flex-col">
       <slot />
-    </main>
+    </div>
 
     <Footer />
   </body>
