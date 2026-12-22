@@ -1,0 +1,249 @@
+
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AchievementCard from '../../components/AchievementCard.astro';
+import { getCollection } from 'astro:content';
+
+const achievements = await getCollection(
+  'achievements',
+  ({ data }) => !data.draft
+);
+
+const sortedAchievements = achievements.sort(
+  (a, b) =>
+    b.data.completionDate.getTime() -
+    a.data.completionDate.getTime()
+);
+
+const achievementTypes = [
+  { label: 'All', value: 'all' },
+  { label: 'Learning Paths', value: 'learning-path' },
+  { label: 'Badges', value: 'badge' },
+  { label: 'CTF', value: 'ctf' },
+  { label: 'Competitions', value: 'competition' },
+  { label: 'Milestones', value: 'milestone' },
+  { label: 'Other', value: 'other' },
+];
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Achievements — KryptonNews"
+  description="Cybersecurity learning achievements, CTF milestones, badges and completed learning paths by Kryptonite."
+>
+  <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-16 sm:py-20">
+
+    <!-- Page Header -->
+    <header class="mb-14">
+      <a
+        href={base}
+        class="mb-8 inline-flex items-center gap-2 font-mono text-xs text-muted transition hover:text-crimson-hover"
+      >
+        <span aria-hidden="true">←</span>
+        Back to home
+      </a>
+
+      <div class="mb-5 flex items-center gap-3">
+        <span class="h-px w-8 bg-crimson"></span>
+        <span class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-hover">
+          Personal Progress
+        </span>
+      </div>
+
+      <h1 class="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        Achievements<span class="text-crimson">.</span>
+      </h1>
+
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-muted">
+        A record of my cybersecurity learning journey, completed challenges,
+        technical milestones and achievements across different platforms.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-6 border-y border-border py-5">
+        <div>
+          <p class="font-mono text-2xl font-bold text-foreground">
+            {sortedAchievements.length.toString().padStart(2, '0')}
+          </p>
+          <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-subtle">
+            Achievements
+          </p>
+        </div>
+
+        <div class="h-9 w-px bg-border"></div>
+
+        <div>
+          <p class="font-mono text-2xl font-bold text-foreground">
+            {new Set(sortedAchievements.map((item) => item.data.platform)).size.toString().padStart(2, '0')}
+          </p>
+          <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-subtle">
+            Platforms
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filters -->
+    {sortedAchievements.length > 0 && (
+      <section aria-label="Filter achievements" class="mb-10">
+        <div class="mb-4 flex items-center gap-2">
+          <span class="font-mono text-xs text-crimson-hover">$</span>
+          <h2 class="font-mono text-xs uppercase tracking-wider text-muted">
+            Filter by category
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="achievement-filters">
+          {achievementTypes.map((type) => (
+            <button
+              type="button"
+              data-filter={type.value}
+              aria-pressed={type.value === 'all' ? 'true' : 'false'}
+              class:list={[
+                'rounded-md border px-4 py-2 font-mono text-xs transition',
+                type.value === 'all'
+                  ? 'border-crimson/50 bg-crimson-muted text-crimson-hover'
+                  : 'border-border bg-surface text-muted hover:border-crimson/40 hover:text-foreground',
+              ]}
+            >
+              {type.label}
+            </button>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Achievement Grid -->
+    {sortedAchievements.length > 0 ? (
+      <>
+        <div class="mb-5 flex items-center justify-between">
+          <p class="font-mono text-xs text-muted">
+            <span class="text-crimson-hover">~/achievements</span>
+            <span class="mx-2 text-subtle">/</span>
+            <span id="achievement-count">{sortedAchievements.length}</span> entries
+          </p>
+
+          <span class="font-mono text-[10px] uppercase tracking-wider text-subtle">
+            Latest first
+          </span>
+        </div>
+
+        <div
+          id="achievement-grid"
+          class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {sortedAchievements.map((achievement) => (
+            <div
+              data-achievement
+              data-type={achievement.data.achievementType}
+              class="min-w-0"
+            >
+                <AchievementCard
+                  slug={achievement.id}
+                  title={achievement.data.title}
+                  description={achievement.data.description}
+                  platform={achievement.data.platform}
+                  achievementType={achievement.data.achievementType}
+                  completionDate={achievement.data.completionDate}
+                  skills={achievement.data.skills}
+                  credentialUrl={achievement.data.credentialUrl}
+                  image={achievement.data.image}
+                  status={achievement.data.status}
+                />
+            </div>
+          ))}
+        </div>
+
+        <p
+          id="achievement-empty-filter"
+          class="hidden py-16 text-center font-mono text-sm text-muted"
+        >
+          No achievements found in this category.
+        </p>
+      </>
+    ) : (
+      <section class="rounded-xl border border-dashed border-border bg-surface/50 px-6 py-20 text-center">
+        <div class="mx-auto mb-6 flex size-14 items-center justify-center rounded-xl border border-border bg-background">
+          <span class="font-mono text-2xl text-crimson">_</span>
+        </div>
+
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-hover">
+          No records found
+        </p>
+
+        <h2 class="mt-4 text-xl font-semibold text-foreground">
+          The journey is still in progress.
+        </h2>
+
+        <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
+          Achievements will appear here as new learning paths,
+          challenges and milestones are completed.
+        </p>
+
+        <p class="mt-8 font-mono text-xs text-subtle">
+          <span class="text-crimson">$</span> awaiting_first_achievement...
+        </p>
+      </section>
+    )}
+
+    <!-- Footer Note -->
+    <div class="mt-16 border-t border-border pt-6">
+      <p class="font-mono text-xs leading-relaxed text-subtle">
+        <span class="text-crimson-hover">//</span>
+        Every milestone represents another step in the continuous
+        process of learning and improving.
+      </p>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const filters = document.querySelectorAll<HTMLButtonElement>(
+    '#achievement-filters [data-filter]'
+  );
+
+  const cards = document.querySelectorAll<HTMLElement>(
+    '[data-achievement]'
+  );
+
+  const count = document.querySelector('#achievement-count');
+  const emptyMessage = document.querySelector(
+    '#achievement-empty-filter'
+  );
+
+  filters.forEach((filter) => {
+    filter.addEventListener('click', () => {
+      const selectedType = filter.dataset.filter;
+
+      let visibleCount = 0;
+
+      filters.forEach((button) => {
+        const isActive = button === filter;
+
+        button.setAttribute('aria-pressed', String(isActive));
+
+        button.classList.toggle('border-crimson/50', isActive);
+        button.classList.toggle('bg-crimson-muted', isActive);
+        button.classList.toggle('text-crimson-hover', isActive);
+
+        button.classList.toggle('border-border', !isActive);
+        button.classList.toggle('bg-surface', !isActive);
+        button.classList.toggle('text-muted', !isActive);
+      });
+
+      cards.forEach((card) => {
+        const matches =
+          selectedType === 'all' ||
+          card.dataset.type === selectedType;
+
+        card.classList.toggle('hidden', !matches);
+
+        if (matches) visibleCount++;
+      });
+
+      if (count) count.textContent = String(visibleCount);
+
+      emptyMessage?.classList.toggle('hidden', visibleCount !== 0);
+    });
+  });
+</script>

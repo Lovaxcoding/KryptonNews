@@ -1,0 +1,103 @@
+
+---
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const achievements = await getCollection(
+    'achievements',
+    ({ data }) => !data.draft
+  );
+
+  return achievements.map((achievement) => ({
+    params: { slug: achievement.id },
+    props: { achievement },
+  }));
+}
+
+const { achievement } = Astro.props;
+const { Content, headings } = await render(achievement);
+
+const details = [
+  { label: 'Platform', value: achievement.data.platform },
+  {
+    label: 'Type',
+    value: achievement.data.achievementType
+      .replaceAll('-', ' ')
+      .replace(/\b\w/g, (char) => char.toUpperCase()),
+  },
+  {
+    label: 'Completion date',
+    value: achievement.data.completionDate.toLocaleDateString(
+      'en-US',
+      {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }
+    ),
+  },
+  { label: 'Status', value: achievement.data.status },
+];
+---
+
+<PostLayout
+  title={achievement.data.title}
+  description={achievement.data.description}
+  category="Achievement"
+  author={achievement.data.author}
+  pubDate={achievement.data.pubDate}
+  updatedDate={achievement.data.updatedDate}
+  tags={achievement.data.tags}
+  cover={achievement.data.cover}
+  details={details}
+  headings={headings}
+  backHref={`${import.meta.env.BASE_URL}achievements/`}
+  backLabel="Back to achievements"
+>
+  {achievement.data.image && (
+    <figure class="my-10 overflow-hidden rounded-xl border border-border bg-surface p-4">
+        <img
+          src={`${import.meta.env.BASE_URL}${achievement.data.image}`}
+          alt={`${achievement.data.title} achievement`}
+          class="mx-auto max-h-96 w-auto object-contain"
+          loading="lazy"
+        />
+      <figcaption class="mt-3 text-center font-mono text-xs text-subtle">
+        {achievement.data.platform} / {achievement.data.title}
+      </figcaption>
+    </figure>
+  )}
+
+  <Content />
+
+  {achievement.data.skills.length > 0 && (
+    <section class="mt-12 border-t border-border pt-8">
+      <h2 class="text-xl font-bold text-foreground">
+        Skills acquired
+      </h2>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        {achievement.data.skills.map((skill) => (
+          <span class="rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs text-muted">
+            {skill}
+          </span>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {achievement.data.credentialUrl && (
+    <div class="mt-10 border-t border-border pt-8">
+      <a
+        href={achievement.data.credentialUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 rounded-lg border border-crimson/40 bg-crimson-muted px-5 py-3 font-mono text-xs text-crimson-hover transition hover:border-crimson hover:bg-crimson/10"
+      >
+        Verify achievement
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  )}
+</PostLayout>
