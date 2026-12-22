@@ -6,7 +6,6 @@
    Tailwind CSS v4
 ========================================= */
 
-/* Explicit dark mode using .dark on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* =========================================
@@ -35,7 +34,6 @@
   --radius-card: 0.75rem;
 }
 
-/* Optional light theme */
 :root.light {
   color-scheme: light;
 
@@ -80,16 +78,22 @@
 }
 
 /* =========================================
-   3. GLOBAL BASE
+   3. RESPONSIVE FOUNDATION
 ========================================= */
 
 html {
+  min-width: 320px;
   scroll-behavior: smooth;
   background: var(--background);
+  scrollbar-color: var(--border) var(--background);
+  scrollbar-width: thin;
 }
 
 body {
+  min-width: 320px;
   min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -97,19 +101,35 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Text selection */
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
 ::selection {
   color: #ffffff;
   background: var(--accent);
 }
 
-/* Focus accessibility */
 :focus-visible {
   outline: 2px solid var(--accent-hover);
   outline-offset: 3px;
 }
 
-/* Links */
 a {
   transition:
     color 180ms ease,
@@ -142,7 +162,6 @@ a {
   color: var(--foreground);
 }
 
-/* Subtle crimson glow */
 .crimson-glow {
   box-shadow: 0 0 20px rgb(220 38 38 / 12%);
 }
@@ -151,9 +170,15 @@ a {
    5. ARTICLE CONTENT
 ========================================= */
 
+.article-content {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 .article-content h2,
 .article-content h3 {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 6rem;
+  overflow-wrap: anywhere;
 }
 
 .article-content h2 {
@@ -175,6 +200,7 @@ a {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
 .article-content a:hover {
@@ -196,25 +222,48 @@ a {
   border-color: var(--border);
 }
 
+.article-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
 /* =========================================
-   6. IMAGES
+   6. CODE BLOCKS
 ========================================= */
 
-.article-content img {
-  border-radius: var(--radius-card);
+.article-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.article-content pre code {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.article-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  -webkit-overflow-scrolling: touch;
+}
+
+.article-content iframe {
+  max-width: 100%;
 }
 
 /* =========================================
    7. SCROLLBAR
 ========================================= */
 
-html {
-  scrollbar-color: var(--border) var(--background);
-  scrollbar-width: thin;
-}
-
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -231,7 +280,32 @@ html {
 }
 
 /* =========================================
-   8. REDUCED MOTION
+   8. RESPONSIVE TYPOGRAPHY
+========================================= */
+
+@media (max-width: 640px) {
+  .terminal-kicker {
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+  }
+
+  .article-content h2 {
+    margin-top: 2.25rem;
+    font-size: 1.35rem;
+  }
+
+  .article-content h3 {
+    margin-top: 1.75rem;
+    font-size: 1.1rem;
+  }
+
+  .article-content blockquote {
+    padding-left: 0.75rem;
+  }
+}
+
+/* =========================================
+   9. REDUCED MOTION
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
