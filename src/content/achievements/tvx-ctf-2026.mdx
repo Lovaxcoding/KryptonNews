@@ -1,0 +1,108 @@
+---
+title: "TVX CTF 2026 — 127th Place"
+description: "CTF achievement documenting participation in TVX CTF 2026, with 1,160 points in the solo category and key security lessons learned across multiple domains."
+pubDate: 2026-11-13
+category: "CTF"
+tags:
+  - TVX CTF
+  - Capture The Flag
+  - Cloud Security
+  - Cryptography
+  - Digital Forensics
+  - Malware Analysis
+  - OSINT
+  - Reverse Engineering
+  - Steganography
+author: "Kryptonite"
+draft: false
+
+platform: "TVX CTF 2026"
+achievementType: "ctf"
+completionDate: 2026-11-13
+skills:
+  - Cloud Security
+  - Cryptography
+  - Digital Forensics
+  - Malware Analysis
+  - OSINT
+  - Reverse Engineering
+  - Steganography
+status: "completed"
+image: "/images/achievements/tvx-ctf-2026.png"
+---
+
+## Overview
+
+Participated in **TVX CTF 2026** in the solo category, earning **1,160 points** and achieving **127th place**.
+
+Beyond the ranking, the competition provided an opportunity to explore multiple cybersecurity domains and consolidate practical knowledge through hands-on challenges.
+
+## Competition Results
+
+- **Event:** TVX CTF 2026
+- **Category:** Solo
+- **Ranking:** 127th
+- **Score:** 1,160 points
+- **Date:** November 13, 2026
+
+## Cross-Challenge Security Lessons
+
+The challenges provided valuable insights into several areas of cybersecurity.
+
+### Cloud Security
+
+- Apply the principle of least privilege to IAM roles.
+- Enable and monitor CloudTrail or equivalent services.
+- Restrict metadata service access using IMDSv2 and a hop limit of 1 where appropriate.
+- Encrypt storage buckets and restrict public access.
+- Never commit access keys to version control.
+
+### Cryptography
+
+- Prefer modern algorithms such as AES-GCM, ChaCha20-Poly1305, RSA-OAEP and ECDSA.
+- Use sufficiently strong key sizes.
+- Never reuse a nonce with the same key when uniqueness is required.
+- Prefer audited cryptographic libraries over custom implementations.
+
+### Digital Forensics
+
+- Centralize logs using a SIEM.
+- Enable process and network connection auditing.
+- Preserve evidence integrity using cryptographic hashes.
+- Establish a data retention policy.
+
+### Malware Analysis
+
+- Isolate analysis environments using disposable VMs or air-gapped systems.
+- Block uncontrolled outbound network connections.
+- Keep analysis tools and signatures up to date.
+- Document Indicators of Compromise (IOCs).
+
+### OSINT
+
+- Remove EXIF metadata before publication.
+- Blur or redact identifying information.
+- Raise awareness of digital footprints.
+- Monitor information exposure using services such as Have I Been Pwned and Shodan.
+
+### Reverse Engineering
+
+- Understand the role of obfuscation, encryption and integrity checks.
+- Use anti-debugging and anti-tampering mechanisms where appropriate.
+- Monitor and verify distributed binary versions.
+
+### Steganography
+
+- Never rely on steganography as a security mechanism.
+- Encrypt sensitive data before transmission.
+- Audit files before publication to prevent unintended information disclosure.
+
+## Security Disclaimer
+
+This repository contains writeups and scripts developed in authorized CTF environments. Techniques presented here must never be used against systems without prior written authorization.
+
+Any malware samples are retained for educational purposes and must only be handled in isolated environments.
+
+## Author
+
+**Kryptonite**
