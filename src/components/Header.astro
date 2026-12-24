@@ -1,5 +1,7 @@
+
 ---
 const base = import.meta.env.BASE_URL;
+const brand = 'Krypton8s';
 
 const navigation = [
   { number: '01', label: 'Writing', href: `${base}writeups/` },
@@ -17,14 +19,14 @@ const navigation = [
     <a
       href={base}
       class="group flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3"
-      aria-label="KryptonNews home"
+      aria-label={`${brand} home`}
     >
       <span class="flex size-8 items-center justify-center rounded-md border border-crimson/40 bg-crimson-muted font-mono text-sm font-bold text-crimson-hover shadow-[0_0_15px_rgba(220,38,38,0.08)] transition duration-300 group-hover:border-crimson group-hover:shadow-[0_0_18px_rgba(220,38,38,0.2)] sm:size-9">
         K_
       </span>
 
       <span class="text-base font-bold tracking-tight text-foreground sm:text-lg">
-        Krypton<span class="text-crimson-hover">News</span><span class="text-crimson">.</span>
+        Krypton<span class="text-crimson-hover">8s</span><span class="text-crimson">.</span>
       </span>
     </a>
 
@@ -98,7 +100,7 @@ const navigation = [
               Navigation
             </p>
             <p class="mt-1 font-mono text-xs text-muted">
-              root@kryptonnews:~#
+              root@krypton8s:~#
             </p>
           </div>
 
@@ -123,7 +125,7 @@ const navigation = [
 
           <div class="mt-2 border-t border-border/70 px-3 py-3">
             <p class="font-mono text-[9px] tracking-wider text-subtle">
-              KRYPTONNEWS / SYSTEM MENU
+              KRYPTON8S / SYSTEM MENU
             </p>
           </div>
         </nav>
